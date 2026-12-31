@@ -1,20 +1,32 @@
 /**
- * @brief This is an example of using ES32Lab to create a Bluetooth-controlled car using a smartphone. In this project, 
- * all motor control commands and accessory functions such as horn and lights are not manually implemented in the program 
- * source code. It is recommended to use the 'Bluetooth RC Car' app as a remote control for this project. The app can be 
+ * @brief This is an example of using ES32Lab to create a Bluetooth-controlled car using a smartphone. In this project,
+ * all motor control commands and accessory functions such as horn and lights are not manually implemented in the program
+ * source code. It is recommended to use the 'Bluetooth RC Car' app as a remote control for this project. The app can be
  * downloaded from the following link: https://play.google.com/store/apps/details?id=braulio.calle.bluetoothRCcontroller
- * It is important to note that the ES32Lab programming library has a predefined method that replaces this example code 
- * with just a few lines of programming, resulting in a simpler and more concise code. You can find an example of this 
- * code in the file 'carBluetoothRemoteControlled_simplified.ino'.
-  * | Este é um exemplo de utilização da ES32Lab para criar um carro controlado por Bluetooth utilizando um smartphone. 
- * Neste projeto, todos os comandos de controle dos motores e acessórios, como buzina e luzes, não são implementados 
- * manualmente no código-fonte do programa. Recomenda-se o uso do aplicativo 'Bluetooth RC Car' como controle remoto 
+ * It is important to note that the ES32Lab programming library has a predefined method that replaces this example code
+ * with just a few lines of programming, resulting in a simpler and more concise code. You can find an example of this
+ * code in the file 'carRCBluetoothDifferentialSteering-ES_CarControl.ino'.
+ * | Este é um exemplo de utilização da ES32Lab para criar um carro controlado por Bluetooth utilizando um smartphone.
+ * Neste projeto, todos os comandos de controle dos motores e acessórios, como buzina e luzes, não são implementados
+ * manualmente no código-fonte do programa. Recomenda-se o uso do aplicativo 'Bluetooth RC Car' como controle remoto
  * para esse projeto. O aplicativo pode ser baixado no seguinte link: https://play.google.com/store/apps/details?id=braulio.calle.bluetoothRCcontroller
- * É importante ressaltar que a biblioteca de programação da ES32Lab possui um método pré-definido que substitui esse
- * código de exemplo por apenas algumas linhas de programação, resultando em um código mais simples e conciso. Você 
- * pode encontrar um exemplo desse código no arquivo ‘carBluetoothRemoteControlled_simplified.ino’.
- * @warning Make sure you have the ES32Lab library (https://github.com/ESDeveloperBR/ES32Lab) and its dependency TFT_eSPI_ES32Lab (https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab) installed.
- * | Certifique-se de ter a biblioteca ES32Lab (https://github.com/ESDeveloperBR/ES32Lab) e sua dependência TFT_eSPI_ES32Lab (https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab) instaladas.
+ * É importante ressaltar que a biblioteca de programação da ES32Lab possui um método predefinido que substitui esse
+ * código de exemplo por apenas algumas linhas de programação, resultando em um código mais simples e conciso. Você
+ * pode encontrar um exemplo desse código no arquivo ‘carRCBluetoothDifferentialSteering-ES_CarControl.ino’.
+ *
+ * @warning Install both libraries, even if you don't use the display.
+ * | Instale as duas bibliotecas, mesmo que não use o display.
+ *   - ES32Lab: https://github.com/ESDeveloperBR/ES32Lab
+ *   - TFT_eSPI_ES32Lab: https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab
+ *
+ * @see Official documentation: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_PCF8574#readme
+ * | Documentação oficial: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_PCF8574#readme
+ *
+ * @see Have any questions? Ask the ES32Lab AI assistant: https://ia.esdeveloper.com.br/
+ * | Ficou com alguma dúvida? Pergunte à inteligência artificial da ES32Lab: https://ia.esdeveloper.com.br/
+ *
+ * @see Official board: https://www.esdeveloper.com.br
+ * | Placa oficial disponível em: https://www.esdeveloper.com.br
  */
 
 #include <Arduino.h>

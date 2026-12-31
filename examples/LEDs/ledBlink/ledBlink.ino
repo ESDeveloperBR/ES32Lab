@@ -1,23 +1,29 @@
 /**
  * @file ledBlink.ino
- * @brief This example demonstrates how to alternately blink the LEDs on the ES32Lab board. 
+ * @brief This example demonstrates how to alternately blink the LEDs on the ES32Lab board.
  * The LEDs used are: Green (GPIO17), Yellow (GPIO16), Red (GPIO13), and Blue (GPIO12).
- * | Este exemplo demonstra como piscar alternadamente os LEDs na placa ES32Lab. 
+ * | Este exemplo demonstra como piscar alternadamente os LEDs na placa ES32Lab.
  * Os LEDs utilizados são: Verde (GPIO17), Amarelo (GPIO16), Vermelho (GPIO13) e Azul (GPIO12).
- * @warning Ensure that the ES32Lab library (https://github.com/ESDeveloperBR/ES32Lab) and its dependency 
- * TFT_eSPI_ES32Lab (https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab) are installed.
- * | Certifique-se de que a biblioteca ES32Lab (https://github.com/ESDeveloperBR/ES32Lab) e sua dependência 
- * TFT_eSPI_ES32Lab (https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab) estejam instaladas.
- * @attention The GPIOs used for the LEDs are labeled directly on the ES32Lab board. 
- * For more details, watch the video tutorial at: 
+ * @attention The GPIOs used for the LEDs are labeled directly on the ES32Lab board.
+ * For more details, watch the video tutorial at:
  * https://www.youtube.com/watch?v=xpoNbSA8pPM&t=250s
- * | Atenção: Os GPIOs utilizados para os LEDs estão anotados diretamente na placa ES32Lab. 
- * Para mais detalhes, assista ao tutorial em vídeo em: 
+ * | Atenção: Os GPIOs utilizados para os LEDs estão anotados diretamente na placa ES32Lab.
+ * Para mais detalhes, assista ao tutorial em vídeo em:
  * https://www.youtube.com/watch?v=xpoNbSA8pPM&t=250s
+ *
+ * @warning Install both libraries, even if you don't use the display.
+ * | Instale as duas bibliotecas, mesmo que não use o display.
+ *   - ES32Lab: https://github.com/ESDeveloperBR/ES32Lab
+ *   - TFT_eSPI_ES32Lab: https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab
+ *
+ * @see Official documentation: https://github.com/ESDeveloperBR/ES32Lab#readme
+ * | Documentação oficial: https://github.com/ESDeveloperBR/ES32Lab#readme
+ *
+ * @see Have any questions? Ask the ES32Lab AI assistant: https://ia.esdeveloper.com.br/
+ * | Ficou com alguma dúvida? Pergunte à inteligência artificial da ES32Lab: https://ia.esdeveloper.com.br/
+ *
  * @see Official board: https://www.esdeveloper.com.br
  * | Placa oficial disponível em: https://www.esdeveloper.com.br
- * @see ES32Lab documentation: https://github.com/ESDeveloperBR/ES32Lab#readme
- * | Documentação da ES32Lab: https://github.com/ESDeveloperBR/ES32Lab#readme
  */
 
 #include <Arduino.h>

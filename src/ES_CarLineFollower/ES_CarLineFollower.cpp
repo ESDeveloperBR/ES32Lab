@@ -7,7 +7,7 @@ ES_CarLineFollower::ES_CarLineFollower(ES_CarControl &car, ES_PCF8574 &expander)
     _expander = &expander;
 }
 
-// <<< Initializes the line follower with the specified configuration parameters. | Inicializa o seguidor de linha com os parametros de configuracao especificados. >>>
+// <<< Initializes the line follower with the specified configuration parameters. | Inicializa o seguidor de linha com os parâmetros de configuração especificados. >>>
 boolean ES_CarLineFollower::begin(uint8_t leftPin, uint8_t rightPin, uint8_t highSpeed, uint8_t lowSpeed,
                                   uint16_t lowSpeedDuration, uint16_t noLineDuration, uint8_t turnSpeed) {
     _leftPin = leftPin;
@@ -25,7 +25,7 @@ boolean ES_CarLineFollower::begin(uint8_t leftPin, uint8_t rightPin, uint8_t hig
     return true;
 }
 
-// <<< Updates sensor readings and applies movement corrections. | Atualiza as leituras dos sensores e aplica correcoes de movimento. >>>
+// <<< Updates sensor readings and applies movement corrections. | Atualiza as leituras dos sensores e aplica correções de movimento. >>>
 void ES_CarLineFollower::update() {
     if (!_lineFollowerEnabled) {
         _lineFollowerWasEnabled = false;
@@ -80,7 +80,7 @@ void ES_CarLineFollower::update() {
     }
 }
 
-// <<< Enables automatic line following. | Habilita o seguidor de linha automatico. >>>
+// <<< Enables automatic line following. | Habilita o seguidor de linha automático. >>>
 void ES_CarLineFollower::enable() {
     _lineFollowerEnabled = true;
     _lineFollowerWasEnabled = false;
@@ -88,14 +88,14 @@ void ES_CarLineFollower::enable() {
     _car->forward(_highSpeed);
 }
 
-// <<< Disables automatic line following. | Desabilita o seguidor de linha automatico. >>>
+// <<< Disables automatic line following. | Desabilita o seguidor de linha automático. >>>
 void ES_CarLineFollower::disable() {
     _lineFollowerEnabled = false;
     _lineFollowerWasEnabled = false;
     _car->stop();
 }
 
-// <<< Sets the enabled status of the line follower. | Define o status de ativacao do seguidor de linha. >>>
+// <<< Sets the enabled status of the line follower. | Define o status de ativação do seguidor de linha. >>>
 void ES_CarLineFollower::setEnabled(boolean status) {
     if (status) {
         enable();
@@ -104,77 +104,77 @@ void ES_CarLineFollower::setEnabled(boolean status) {
     }
 }
 
-// <<< Gets the enabled status of the line follower. | Obtem o status de ativacao do seguidor de linha. >>>
+// <<< Gets the enabled status of the line follower. | Obtém o status de ativação do seguidor de linha. >>>
 boolean ES_CarLineFollower::isEnabled() {
     return _lineFollowerEnabled;
 }
 
-// <<< Gets the class version string. | Obtem a string de versao da classe. >>>
+// <<< Gets the class version string. | Obtém a string de versão da classe. >>>
 const char* ES_CarLineFollower::getVersion() {
     return ES_CAR_LINE_FOLLOWER_VERSION;
 }
 
-// <<< Sets the forward speed used when the robot is stable. | Define a velocidade para frente usada quando o robo esta estabilizado. >>>
+// <<< Sets the forward speed used when the robot is stable. | Define a velocidade para frente usada quando o robô está estabilizado. >>>
 void ES_CarLineFollower::setHighSpeed(uint8_t speed) {
     _highSpeed = _limitSpeed(speed);
 }
 
-// <<< Gets the forward speed used when the robot is stable. | Obtem a velocidade para frente usada quando o robo esta estabilizado. >>>
+// <<< Gets the forward speed used when the robot is stable. | Obtém a velocidade para frente usada quando o robô está estabilizado. >>>
 uint8_t ES_CarLineFollower::getHighSpeed() {
     return _highSpeed;
 }
 
-// <<< Sets the forward speed used after a correction. | Define a velocidade para frente usada apos uma correcao. >>>
+// <<< Sets the forward speed used after a correction. | Define a velocidade para frente usada após uma correção. >>>
 void ES_CarLineFollower::setLowSpeed(uint8_t speed) {
     _lowSpeed = _limitSpeed(speed);
 }
 
-// <<< Gets the forward speed used after a correction. | Obtem a velocidade para frente usada apos uma correcao. >>>
+// <<< Gets the forward speed used after a correction. | Obtém a velocidade para frente usada após uma correção. >>>
 uint8_t ES_CarLineFollower::getLowSpeed() {
     return _lowSpeed;
 }
 
-// <<< Sets the time before returning to high speed after a correction. | Define o tempo antes de retornar para a velocidade alta apos uma correcao. >>>
+// <<< Sets the time before returning to high speed after a correction. | Define o tempo antes de retornar para a velocidade alta após uma correção. >>>
 void ES_CarLineFollower::setLowSpeedDuration(uint16_t duration) {
     _lowSpeedDuration = duration;
 }
 
-// <<< Gets the time before returning to high speed after a correction. | Obtem o tempo antes de retornar para a velocidade alta apos uma correcao. >>>
+// <<< Gets the time before returning to high speed after a correction. | Obtém o tempo antes de retornar para a velocidade alta após uma correção. >>>
 uint16_t ES_CarLineFollower::getLowSpeedDuration() {
     return _lowSpeedDuration;
 }
 
-// <<< Sets the maximum time without line contact before stopping. | Define o tempo maximo sem contato com a linha antes de parar. >>>
+// <<< Sets the maximum time without line contact before stopping. | Define o tempo máximo sem contato com a linha antes de parar. >>>
 void ES_CarLineFollower::setNoLineDuration(uint16_t duration) {
     _noLineDuration = duration;
 }
 
-// <<< Gets the maximum time without line contact before stopping. | Obtem o tempo maximo sem contato com a linha antes de parar. >>>
+// <<< Gets the maximum time without line contact before stopping. | Obtém o tempo máximo sem contato com a linha antes de parar. >>>
 uint16_t ES_CarLineFollower::getNoLineDuration() {
     return _noLineDuration;
 }
 
-// <<< Sets the turning speed for left sensor corrections. | Define a velocidade de giro para correcoes do sensor esquerdo. >>>
+// <<< Sets the turning speed for left sensor corrections. | Define a velocidade de giro para correções do sensor esquerdo. >>>
 void ES_CarLineFollower::setLeftSpeed(uint8_t speed) {
     _leftSpeed = _limitSpeed(speed);
 }
 
-// <<< Gets the turning speed for left sensor corrections. | Obtem a velocidade de giro para correcoes do sensor esquerdo. >>>
+// <<< Gets the turning speed for left sensor corrections. | Obtém a velocidade de giro para correções do sensor esquerdo. >>>
 uint8_t ES_CarLineFollower::getLeftSpeed() {
     return _leftSpeed;
 }
 
-// <<< Sets the turning speed for right sensor corrections. | Define a velocidade de giro para correcoes do sensor direito. >>>
+// <<< Sets the turning speed for right sensor corrections. | Define a velocidade de giro para correções do sensor direito. >>>
 void ES_CarLineFollower::setRightSpeed(uint8_t speed) {
     _rightSpeed = _limitSpeed(speed);
 }
 
-// <<< Gets the turning speed for right sensor corrections. | Obtem a velocidade de giro para correcoes do sensor direito. >>>
+// <<< Gets the turning speed for right sensor corrections. | Obtém a velocidade de giro para correções do sensor direito. >>>
 uint8_t ES_CarLineFollower::getRightSpeed() {
     return _rightSpeed;
 }
 
-// <<< Sets the same turning speed for both left and right corrections. | Define a mesma velocidade de giro para as correcoes esquerda e direita. >>>
+// <<< Sets the same turning speed for both left and right corrections. | Define a mesma velocidade de giro para as correções esquerda e direita. >>>
 void ES_CarLineFollower::setTurnSpeed(uint8_t speed) {
     speed = _limitSpeed(speed);
     _leftSpeed = speed;

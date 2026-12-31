@@ -1,4 +1,4 @@
-| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#conjunto-de-classes-contidas-na-lib-es32lab) |
+| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#classes-disponíveis) |
 | :------: |
 -----
 
@@ -19,16 +19,16 @@ Principais recursos:
 
 1. [Construtor](#construtor)
 2. [Exemplos de Instanciação](#exemplos-de-instanciação)
-3. [Métodos da Classe](#Métodos-da-Classe)
+3. [Métodos da Classe](#métodos-da-classe)
    - [press(key)](#boolean-pressuint16_t-key)
    - [hold(key)](#boolean-holduint16_t-key)
    - [release(key)](#boolean-releaseuint16_t-key)
    - [debugRead()](#void-debugread)
-4. [Teclas Pré-Definidas](#Teclas-Pré-Definidas)
+4. [Teclas Predefinidas](#teclas-predefinidas)
    - [Teclas Individuais](#teclas-individuais)
-   - [Combinações de Teclas](#Combinações-de-Teclas)
-5. [Exemplo Prático](#Exemplo-Prático)
-6. [Dicas e Observações](#Dicas-e-Observações)
+   - [Combinações de Teclas](#combinações-de-teclas)
+5. [Exemplo Prático](#exemplo-prático)
+6. [Dicas e Observações](#dicas-e-observações)
 
 ---
 
@@ -68,7 +68,7 @@ ES_AnalogKeyboard(uint8_t pinKeyboard = P_KEYBOARD, uint8_t readingAccuracy = 20
 
 ### `boolean press(uint16_t key)`
 Retorna `true` apenas no instante em que a tecla é pressionada (transição de não pressionada para pressionada). Útil para detectar eventos de clique.
-- **Parâmetro:** `key` — valor analógico da tecla (use as constantes pré-definidas).
+- **Parâmetro:** `key` — valor analógico da tecla (use as constantes predefinidas).
 - **Uso típico:**
   ```cpp
   if (keyboard.press(KEY_UP)) {
@@ -89,7 +89,7 @@ Realiza múltiplas leituras do pino analógico, calcula estatísticas (mínimo, 
 
 ---
 
-## Teclas Pré-Definidas
+## Teclas Predefinidas
 
 A classe oferece constantes para facilitar o uso das teclas e suas combinações. Utilize sempre as constantes para garantir compatibilidade e legibilidade.
 
@@ -161,12 +161,12 @@ void loop() {
 
 ## Dicas e Observações
 
-- Sempre utilize as constantes pré-definidas para garantir precisão e compatibilidade.
+- Sempre utilize as constantes predefinidas para garantir precisão e compatibilidade.
 - Caso as combinações de teclas apresentem inconsistências, utilize o método `debugRead()` para calibrar os valores analógicos conforme seu hardware.
 - O uso dos parâmetros padrão é suficiente para a maioria dos projetos. Ajuste apenas se necessário.
 - O método `debugRead()` é fundamental para identificar ruídos ou desvios nas leituras e ajustar a tolerância (`readingAccuracy`).
 
 ---
 
-| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#conjunto-de-classes-contidas-na-lib-es32lab) |
+| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#classes-disponíveis) |
 | :------: |

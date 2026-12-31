@@ -1,23 +1,29 @@
 /**
  * @file Potentiometer-TimeLedBlink.ino
- * @brief This example demonstrates how to alternately blink the LEDs on the ES32Lab board 
+ * @brief This example demonstrates how to alternately blink the LEDs on the ES32Lab board
  * (Green, Yellow, Red, and Blue) with adjustable activation speed using potentiometers.
- * | Este exemplo demonstra como piscar alternadamente os LEDs na placa ES32Lab 
+ * | Este exemplo demonstra como piscar alternadamente os LEDs na placa ES32Lab
  * (Verde, Amarelo, Vermelho e Azul) com ajuste de velocidade de ativação usando potenciômetros.
- * @warning Ensure that the ES32Lab library (https://github.com/ESDeveloperBR/ES32Lab) and its dependency 
- * TFT_eSPI_ES32Lab (https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab) are installed.
- * | Certifique-se de que a biblioteca ES32Lab (https://github.com/ESDeveloperBR/ES32Lab) e sua dependência 
- * TFT_eSPI_ES32Lab (https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab) estejam instaladas.
- * @attention The GPIOs used for the LEDs and potentiometers are labeled directly on the ES32Lab board. 
- * Refer to the board for correct connections. For more details, watch the video tutorial at: 
+ * @attention The GPIOs used for the LEDs and potentiometers are labeled directly on the ES32Lab board.
+ * Refer to the board for correct connections. For more details, watch the video tutorial at:
  * https://www.youtube.com/watch?v=xpoNbSA8pPM&t=250s
- * | Atenção: Os GPIOs utilizados para os LEDs e potenciômetros estão anotados diretamente na placa ES32Lab. 
- * Consulte a placa para conexões corretas. Para mais detalhes, assista ao tutorial em vídeo em: 
+ * | Atenção: Os GPIOs utilizados para os LEDs e potenciômetros estão anotados diretamente na placa ES32Lab.
+ * Consulte a placa para conexões corretas. Para mais detalhes, assista ao tutorial em vídeo em:
  * https://www.youtube.com/watch?v=xpoNbSA8pPM&t=250s
+ *
+ * @warning Install both libraries, even if you don't use the display.
+ * | Instale as duas bibliotecas, mesmo que não use o display.
+ *   - ES32Lab: https://github.com/ESDeveloperBR/ES32Lab
+ *   - TFT_eSPI_ES32Lab: https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab
+ *
+ * @see Official documentation: https://github.com/ESDeveloperBR/ES32Lab#readme
+ * | Documentação oficial: https://github.com/ESDeveloperBR/ES32Lab#readme
+ *
+ * @see Have any questions? Ask the ES32Lab AI assistant: https://ia.esdeveloper.com.br/
+ * | Ficou com alguma dúvida? Pergunte à inteligência artificial da ES32Lab: https://ia.esdeveloper.com.br/
+ *
  * @see Official board: https://www.esdeveloper.com.br
  * | Placa oficial disponível em: https://www.esdeveloper.com.br
- * @see ES32Lab documentation: https://github.com/ESDeveloperBR/ES32Lab#readme
- * | Documentação da ES32Lab: https://github.com/ESDeveloperBR/ES32Lab#readme
  */
 
 #include <Arduino.h>

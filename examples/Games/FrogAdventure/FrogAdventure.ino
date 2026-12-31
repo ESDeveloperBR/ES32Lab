@@ -17,7 +17,7 @@
  * crescentes nas colisões. A fase só é concluída quando sua pontuação é maior que zero.
  *
  * Controls | Controles:
- * - LEFT / RIGHT: move the frog and selects the difficulty in the opening menu.
+ * - LEFT / RIGHT: move the frog and select the difficulty in the opening menu.
  *   | ESQUERDA / DIREITA: movimenta o sapo e seleciona a dificuldade no menu inicial.
  * - UP: makes the frog jump.
  *   | CIMA: faz o sapo pular.
@@ -64,17 +64,24 @@
  * | No PlatformIO, inclua esdeveloper/ES32Lab e
  * esdeveloper/TFT_eSPI_ES32Lab em lib_deps.
  *
- * @warning Ensure that the ES32Lab library and the ES32Lab-adjusted TFT library
- * are installed and properly configured.
- * | Certifique-se de que a biblioteca ES32Lab e a biblioteca TFT ajustada para
- * a ES32Lab estejam instaladas e configuradas corretamente.
+ * @see Related classes | Classes relacionadas
+ *   - ES_AnalogKeyboard: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_AnalogKeyboard#readme
+ *   - ES_TimeInterval: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_TimeInterval#readme
+ *   - ES_Buzzer: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_Buzzer#readme
  *
- * @see ES32Lab library: https://github.com/ESDeveloperBR/ES32Lab
- * @see ES_TFT documentation: https://github.com/ESDeveloperBR/ES32Lab/blob/main/src/ES_TFT/README.md
- * @see ES_AnalogKeyboard documentation: https://github.com/ESDeveloperBR/ES32Lab/blob/main/src/ES_AnalogKeyboard/README.md
- * @see ES_TimeInterval documentation: https://github.com/ESDeveloperBR/ES32Lab/blob/main/src/ES_TimeInterval/README.md
- * @see ES_Buzzer documentation: https://github.com/ESDeveloperBR/ES32Lab/blob/main/src/ES_Buzzer/README.md
- * @see Official ES32Lab board: https://www.esdeveloper.com.br
+ * @warning Install both libraries, even if you don't use the display.
+ * | Instale as duas bibliotecas, mesmo que não use o display.
+ *   - ES32Lab: https://github.com/ESDeveloperBR/ES32Lab
+ *   - TFT_eSPI_ES32Lab: https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab
+ *
+ * @see Official documentation: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_TFT#readme
+ * | Documentação oficial: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_TFT#readme
+ *
+ * @see Have any questions? Ask the ES32Lab AI assistant: https://ia.esdeveloper.com.br/
+ * | Ficou com alguma dúvida? Pergunte à inteligência artificial da ES32Lab: https://ia.esdeveloper.com.br/
+ *
+ * @see Official board: https://www.esdeveloper.com.br
+ * | Placa oficial disponível em: https://www.esdeveloper.com.br
  */
 
 #include <Arduino.h>

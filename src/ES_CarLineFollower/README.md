@@ -1,4 +1,4 @@
-| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#conjunto-de-classes-contidas-na-lib-es32lab) |
+| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#classes-disponíveis) |
 | :------: |
 
 ---
@@ -669,5 +669,5 @@ Esses exemplos servirão como ponto de partida para testes de sensores, ajuste d
 
 ---
 
-| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#conjunto-de-classes-contidas-na-lib-es32lab) |
+| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#classes-disponíveis) |
 | :------: |

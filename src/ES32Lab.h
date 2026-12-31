@@ -2,7 +2,7 @@
     #define _ES32LAB_h
 
     #include <Arduino.h>
-    #define ES32LAB_VERSION "0.15.4 update 07/17/2026"   // mm/dd/yyyy
+    #define ES32LAB_VERSION "0.16.0 update 12/30/2026"   // mm/dd/yyyy
 
     // ---- Label impresso na ES32Lab ----
     #define P00      0
@@ -90,6 +90,10 @@
     #include "ES_CarLineFollower/ES_CarLineFollower.h"
     #include "ES_Camera/ES_Camera.h"
     #include "ES_VL53L0X/ES_VL53L0X.h"
+    #include "ES_Joystick/core/Support.h"
+    #if ES32LAB_HAS_JOYSTICK
+        #include "ES_Joystick/ES_Joystick.h"
+    #endif
 
     class ES32Lab {
         private:    

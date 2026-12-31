@@ -1,4 +1,4 @@
-| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#conjunto-de-classes-contidas-na-lib-es32lab) |
+| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#classes-disponíveis) |
 | :------: |
 
 ---
@@ -261,7 +261,7 @@ boolean press();
 #### Exemplo:
 ```cpp
 if (button.press()) {
-    Serial.println("Botao pressionado.");
+    Serial.println("Botão pressionado.");
 }
 ```
 
@@ -281,7 +281,7 @@ boolean hold();
 #### Exemplo:
 ```cpp
 if (button.hold()) {
-    Serial.println("Botao segurado.");
+    Serial.println("Botão segurado.");
 }
 ```
 
@@ -301,7 +301,7 @@ boolean release();
 #### Exemplo:
 ```cpp
 if (button.release()) {
-    Serial.println("Botao solto.");
+    Serial.println("Botão solto.");
 }
 ```
 
@@ -355,15 +355,15 @@ void setup() {
 
 void loop() {
     if (button.press()) {
-        Serial.println("Button pressed. | Botao pressionado.");
+        Serial.println("Button pressed. | Botão pressionado.");
     }
 
     if (button.hold()) {
-        Serial.println("Button held. | Botao segurado.");
+        Serial.println("Button held. | Botão segurado.");
     }
 
     if (button.release()) {
-        Serial.println("Button released. | Botao solto.");
+        Serial.println("Button released. | Botão solto.");
     }
 
     delay(100);
@@ -417,5 +417,5 @@ Quando publicado no repositório, ele poderá ser acessado em:
 
 ---
 
-| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#conjunto-de-classes-contidas-na-lib-es32lab) |
+| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#classes-disponíveis) |
 | :------: |

@@ -36,11 +36,16 @@
  * - fbCount: Número de buffers de quadros (1 para imagens estáticas, 2+ para streaming)
  * - xclkFreqHz: Frequência do XCLK em Hz (ex.: 20000000)
  *
- * @warning Ensure that the ES32Lab library (https://github.com/ESDeveloperBR/ES32Lab) is installed and properly configured.
- * | Certifique-se de que a biblioteca ES32Lab (https://github.com/ESDeveloperBR/ES32Lab) esteja instalada e configurada corretamente.
+ * @warning Install both libraries, even if you don't use the display.
+ * | Instale as duas bibliotecas, mesmo que não use o display.
+ *   - ES32Lab: https://github.com/ESDeveloperBR/ES32Lab
+ *   - TFT_eSPI_ES32Lab: https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab
  *
  * @see Official documentation: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_Camera#readme
  * | Documentação oficial: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_Camera#readme
+ *
+ * @see Have any questions? Ask the ES32Lab AI assistant: https://ia.esdeveloper.com.br/
+ * | Ficou com alguma dúvida? Pergunte à inteligência artificial da ES32Lab: https://ia.esdeveloper.com.br/
  *
  * @see Official board: https://www.esdeveloper.com.br
  * | Placa oficial disponível em: https://www.esdeveloper.com.br

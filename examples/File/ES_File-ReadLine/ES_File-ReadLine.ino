@@ -1,28 +1,33 @@
 /**
-* @brief This example demonstrates how to use the `readLine` method from the ES_File class to read specific lines from a file. 
-* It also includes examples of creating, writing, and appending text to a file, as well as counting the total number of lines in a file.
-* | Este exemplo demonstra como usar o método `readLine` da classe ES_File para ler linhas específicas de um arquivo. 
-* Também inclui exemplos de criação, escrita e anexação de texto a um arquivo, bem como a contagem do número total de linhas em um arquivo.
-*
-* @details The example initializes the file system (LittleFS in this case), writes multiple lines of text to a file, 
-* and then reads each line sequentially using the `readLine` method. The total number of lines in the file is also counted and displayed.
-* | O exemplo inicializa o sistema de arquivos (LittleFS neste caso), escreve várias linhas de texto em um arquivo 
-* e, em seguida, lê cada linha sequencialmente usando o método `readLine`. O número total de linhas no arquivo também é contado e exibido.
-*
-* @warning Ensure that the ES32Lab library (https://github.com/ESDeveloperBR/ES32Lab) is installed and properly configured.
-* | Certifique-se de que a biblioteca ES32Lab (https://github.com/ESDeveloperBR/ES32Lab) esteja instalada e configurada corretamente.
-* 
-* @note This example can be adapted to work with other file systems, such as LittleFS or SD, by changing the parameter 
-* in the `fileManager.begin()` method.
-* | Este exemplo pode ser adaptado para funcionar com outros sistemas de arquivos, como LittleFS ou SD, alterando o parâmetro 
-* no método `fileManager.begin()`.
-* 
-* @see Official documentation: https://github.com/ESDeveloperBR/ES32Lab/blob/main/src/ES_File/README.md
-* | Documentação oficial: https://github.com/ESDeveloperBR/ES32Lab/blob/main/src/ES_File/README.md
-* 
-* @see Official board: https://www.esdeveloper.com.br
-* | Placa oficial disponível em: https://www.esdeveloper.com.br
-*/
+ * @brief This example demonstrates how to use the `readLine` method from the ES_File class to read specific lines from a file.
+ * It also includes examples of creating, writing, and appending text to a file, as well as counting the total number of lines in a file.
+ * | Este exemplo demonstra como usar o método `readLine` da classe ES_File para ler linhas específicas de um arquivo.
+ * Também inclui exemplos de criação, escrita e anexação de texto a um arquivo, bem como a contagem do número total de linhas em um arquivo.
+ *
+ * @details The example initializes the file system (LittleFS in this case), writes multiple lines of text to a file,
+ * and then reads each line sequentially using the `readLine` method. The total number of lines in the file is also counted and displayed.
+ * | O exemplo inicializa o sistema de arquivos (LittleFS neste caso), escreve várias linhas de texto em um arquivo
+ * e, em seguida, lê cada linha sequencialmente usando o método `readLine`. O número total de linhas no arquivo também é contado e exibido.
+ *
+ * @note This example can be adapted to work with other file systems, such as LittleFS or SD, by changing the parameter
+ * in the `fileManager.begin()` method.
+ * | Este exemplo pode ser adaptado para funcionar com outros sistemas de arquivos, como LittleFS ou SD, alterando o parâmetro
+ * no método `fileManager.begin()`.
+ *
+ * @warning Install both libraries, even if you don't use the display.
+ * | Instale as duas bibliotecas, mesmo que não use o display.
+ *   - ES32Lab: https://github.com/ESDeveloperBR/ES32Lab
+ *   - TFT_eSPI_ES32Lab: https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab
+ *
+ * @see Official documentation: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_File#readme
+ * | Documentação oficial: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_File#readme
+ *
+ * @see Have any questions? Ask the ES32Lab AI assistant: https://ia.esdeveloper.com.br/
+ * | Ficou com alguma dúvida? Pergunte à inteligência artificial da ES32Lab: https://ia.esdeveloper.com.br/
+ *
+ * @see Official board: https://www.esdeveloper.com.br
+ * | Placa oficial disponível em: https://www.esdeveloper.com.br
+ */
 
 #include <Arduino.h>    // Library for Arduino core functions | Biblioteca para funções principais do Arduino
 #include <ES32Lab.h>    // Library used to facilitate the use of the ES32Lab board | Biblioteca usada para facilitar o uso da placa ES32Lab

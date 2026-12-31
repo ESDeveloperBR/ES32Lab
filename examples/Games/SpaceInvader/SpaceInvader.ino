@@ -35,14 +35,19 @@
  * - CENTER on Game Over: restart the game.
  *   | CENTRO no Game Over: reinicia o jogo.
  *
- * @warning The TFT_eSPI_ES32Lab library is required to use the ES32Lab TFT display.
- * | A biblioteca TFT_eSPI_ES32Lab é obrigatória para usar o display TFT da ES32Lab.
+ * @warning Install both libraries, even if you don't use the display.
+ * | Instale as duas bibliotecas, mesmo que não use o display.
+ *   - ES32Lab: https://github.com/ESDeveloperBR/ES32Lab
+ *   - TFT_eSPI_ES32Lab: https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab
  *
- * @warning This example was made for the ES32Lab board using the ES32Lab library.
- * | Este exemplo foi feito para a placa ES32Lab usando a biblioteca ES32Lab.
+ * @see Official documentation: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_TFT#readme
+ * | Documentação oficial: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_TFT#readme
  *
- * @see Official ES32Lab board | Placa oficial ES32Lab:
- * https://www.esdeveloper.com.br
+ * @see Have any questions? Ask the ES32Lab AI assistant: https://ia.esdeveloper.com.br/
+ * | Ficou com alguma dúvida? Pergunte à inteligência artificial da ES32Lab: https://ia.esdeveloper.com.br/
+ *
+ * @see Official board: https://www.esdeveloper.com.br
+ * | Placa oficial disponível em: https://www.esdeveloper.com.br
  */
 
 #include <Arduino.h>

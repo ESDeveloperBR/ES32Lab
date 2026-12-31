@@ -1,4 +1,4 @@
-| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#conjunto-de-classes-contidas-na-lib-es32lab) |
+| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#classes-disponíveis) |
 | :------: |
 
 ---
@@ -283,7 +283,7 @@ Define o valor retornado quando uma leitura não é válida, quando o sensor nã
 uint16_t mm = distance.read();
 
 if (mm == ES_VL53L0X_INVALID_DISTANCE) {
-    Serial.println("Leitura invalida.");
+    Serial.println("Leitura inválida.");
 }
 ```
 
@@ -353,7 +353,7 @@ boolean begin(boolean io2v8 = true);
 #### Exemplo de Uso:
 ```cpp
 if (!distance.begin()) {
-    Serial.println("Sensor VL53L0X nao encontrado.");
+    Serial.println("Sensor VL53L0X não encontrado.");
     while (true) {
         delay(100);
     }
@@ -387,7 +387,7 @@ boolean begin(uint8_t address, boolean io2v8 = true);
 #### Exemplo de Uso:
 ```cpp
 if (!distance.begin(0x30)) {
-    Serial.println("Falha ao inicializar o VL53L0X no endereco 0x30.");
+    Serial.println("Falha ao inicializar o VL53L0X no endereço 0x30.");
     while (true) {
         delay(100);
     }
@@ -549,7 +549,7 @@ boolean setAddress(uint8_t address);
 #### Exemplo de Uso:
 ```cpp
 if (distance.setAddress(0x30)) {
-    Serial.println("Endereco alterado para 0x30.");
+    Serial.println("Endereço alterado para 0x30.");
 }
 ```
 
@@ -572,7 +572,7 @@ uint8_t getAddress();
 
 #### Exemplo de Uso:
 ```cpp
-Serial.print("Endereco atual: 0x");
+Serial.print("Endereço atual: 0x");
 Serial.println(distance.getAddress(), HEX);
 ```
 
@@ -596,7 +596,7 @@ uint8_t lastStatus();
 
 #### Exemplo de Uso:
 ```cpp
-Serial.print("Ultimo status I2C: ");
+Serial.print("Último status I2C: ");
 Serial.println(distance.lastStatus());
 ```
 
@@ -728,7 +728,7 @@ uint16_t lastDistance();
 ```cpp
 distance.read();
 
-Serial.print("Ultima distancia: ");
+Serial.print("Última distância: ");
 Serial.println(distance.lastDistance());
 ```
  
@@ -766,7 +766,7 @@ distance.setDistanceOffset(50);
 
 uint16_t mm = distance.read();
 
-Serial.print("Distancia corrigida: ");
+Serial.print("Distância corrigida: ");
 Serial.print(mm);
 Serial.println(" mm");
 ```
@@ -820,7 +820,7 @@ boolean setMeasurementTimingBudget(uint32_t budgetUs);
 #### Exemplo de Uso:
 ```cpp
 if (!distance.setMeasurementTimingBudget(200000)) {
-    Serial.println("Timing budget invalido.");
+    Serial.println("Timing budget inválido.");
 }
 ```
 
@@ -897,7 +897,7 @@ void setup() {
     distance.setDistanceOffset(50); // Calibração inicial recomendada para muitos sensores.
 
     if (!distance.begin()) {
-        Serial.println("Sensor VL53L0X nao encontrado.");
+        Serial.println("Sensor VL53L0X não encontrado.");
 
         while (true) {
             delay(100);
@@ -955,7 +955,7 @@ void setup() {
     distance.setDistanceOffset(50);
 
     if (!distance.begin()) {
-        Serial.println("Sensor VL53L0X nao encontrado.");
+        Serial.println("Sensor VL53L0X não encontrado.");
 
         while (true) {
             delay(100);
@@ -963,14 +963,14 @@ void setup() {
     }
 
     if (!distance.setMeasurementTimingBudget(200000)) {
-        Serial.println("Timing budget invalido.");
+        Serial.println("Timing budget inválido.");
 
         while (true) {
             delay(100);
         }
     }
 
-    Serial.print("Sensor iniciado no endereco I2C 0x");
+    Serial.print("Sensor iniciado no endereço I2C 0x");
     Serial.println(distance.getAddress(), HEX);
 
     Serial.print("Offset aplicado: ");
@@ -988,7 +988,7 @@ void loop() {
     if (distance.timeoutOccurred()) {
         Serial.println("TIMEOUT");
     } else {
-        Serial.print("Distancia: ");
+        Serial.print("Distância: ");
         Serial.print(mm);
         Serial.println(" mm");
     }
@@ -1034,7 +1034,7 @@ void setup() {
         }
     }
 
-    Serial.print("Endereco final: 0x");
+    Serial.print("Endereço final: 0x");
     Serial.println(distance.getAddress(), HEX);
 }
 
@@ -1076,5 +1076,5 @@ Esses exemplos servem como ponto de partida para testar o sensor, calibrar o off
 
 ---
 
-| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#conjunto-de-classes-contidas-na-lib-es32lab) |
+| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#classes-disponíveis) |
 | :------: |

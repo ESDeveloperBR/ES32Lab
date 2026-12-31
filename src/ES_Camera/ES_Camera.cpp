@@ -828,7 +828,7 @@ bool ES_Camera::saveFrameToJpegFile(fs::FS &fs, const String& fileName, framesiz
         result = false;
     }
 
-    // Atualmente não é necessário, pois o stream já foi despausado na função saveFrameToJpegFile, porém isso não interfere em um frame de tamanho errado no stream. Mesmo que a pause do stream seja controlada aqui por esse método o frame de tamnho errado preciste.
+    // Atualmente não é necessário, pois o stream já foi despausado na função saveFrameToJpegFile, porém isso não interfere em um frame de tamanho errado no stream. Mesmo que a pausa do stream seja controlada aqui por esse método, o frame de tamanho errado persiste.
     pauseStream = false; // Returns the stream to normal operation | Retorna o stream para operação normal
     return result;
 }

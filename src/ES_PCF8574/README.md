@@ -1,656 +1,739 @@
-| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#conjunto-de-classes-contidas-na-lib-es32lab) |
+| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#classes-disponíveis) |
 | :------: |
------
+
+
+---
+
 
 # Documentação da Classe ES_PCF8574
+
+A classe `ES_PCF8574` da biblioteca ES32Lab permite controlar oito portas digitais pelo barramento I²C. Na placa, essas portas são identificadas pelas constantes `EX0` a `EX7`. Você pode usá-las para ler botões, acionar LEDs, controlar motores pela ponte H e enviar comandos a servomotores.
+
+Cada expansor tem um endereço I²C. Crie um objeto para cada endereço e use esse mesmo objeto para controlar todas as portas do dispositivo. Em um robô, por exemplo, o servo de direção pode usar `EX2` enquanto os motores das rodas ocupam `EX4` a `EX7`.
+
+### **Principais Recursos**
+
+- **Entradas e saídas digitais** permitem ler ou alterar uma porta de cada vez.
+- **Controle de botões** distingue o instante em que o botão é pressionado, o tempo em que permanece pressionado e o momento em que é solto.
+- **Simulação de PWM** permite configurar o ciclo de trabalho e a frequência de uma saída ou de um grupo de saídas.
+- **Controle de servomotores** oferece perfis por modelo, calibração manual e comandos de posição ou de giro contínuo.
+- **Controle de motores DC** permite ajustar o sentido, a velocidade e a frequência de cada motor ligado a uma ponte H.
+
+
+---
 
 
 ## Índice
 
 1. [Construtor](#construtor)
-2. [Configuração no setup()](#configuração-no-setup)
-3. [Métodos de Inicialização](#begin)
-4. [PWM: Simulação e Controle](#simulação-de-pwm)
+2. [Configuração no `setup()`](#configuração-no-setup)
+    - [`begin()`](#begin)
     - [`pwmBegin()`](#pwmbegin)
-    - [`pwmWrite(pin, dutyCycle, frequency)`](#pwmwrite)
-5. [Controle de Motores](#controle-de-motores)
-    - [`motorBegin(motorID, controlPin1, controlPin2)`](#motorbegin)
-    - [`motorRotationA(motorID, speed)`](#motorrotationa)
-    - [`motorRotationB(motorID, speed)`](#motorrotationb)
-    - [`motorStop(motorID)`](#motorstop)
-    - [`invertMotorCommands(motorID)`](#invertmotorcommands)
-    - [`invertMotorStatus(motorID)`](#invertmotorstatus)
-    - [`getMotorFrequency(motorID)`](#getmotorfrequency)
-    - [`setMotorFrequency(motorID, frequency)`](#setmotorfrequency)
-6. [Scanner I2C](#scanner-i2c)
+3. [Scanner I2C](#scanner-i2c)
     - [`scanI2C()`](#scani2c)
-7. [Controle das GPIOs](#métodos-para-controle-das-gpios)
-    - [`digitalWrite(pin, value)`](#digitalwrite)
-    - [`digitalRead(pin)`](#digitalread)
-8. [Controle de Botões](#controle-de-botões)
-    - [`btHold(pin, pullUp)`](#bthold)
-    - [`btPress(pin, pullUp)`](#btpress)
-    - [`btRelease(pin, pullUp)`](#btrelease)
-9. [Exemplo de Uso: Controle de Botões](#exemplo-de-uso-controle-de-botões-no-expansor-i2c)
-10. [Notas e Recomendações](#atenção-se-for-utilizar-a-ponte-h-da-es32lab-certifique-se-de-que-os-jumpers-estão-conectando-as-gpios-do-expansor-ao-circuito-da-ponte-h)
+4. [Controle das GPIOs](#controle-das-gpios)
+    - [`digitalWrite(uint8_t pin, boolean value)`](#digitalwriteuint8_t-pin-boolean-value)
+    - [`digitalRead(uint8_t pin)`](#digitalreaduint8_t-pin)
+5. [Controle de Botões](#controle-de-botões)
+    - [`btHold(uint8_t pin, boolean pullUp)`](#btholduint8_t-pin-boolean-pullup)
+    - [`btPress(uint8_t pin, boolean pullUp)`](#btpressuint8_t-pin-boolean-pullup)
+    - [`btRelease(uint8_t pin, boolean pullUp)`](#btreleaseuint8_t-pin-boolean-pullup)
+6. [Simulação de PWM](#simulação-de-pwm)
+    - [`pwmWrite(uint8_t pin, uint8_t dutyCycle, uint16_t frequency)`](#pwmwriteuint8_t-pin-uint8_t-dutycycle-uint16_t-frequency)
+    - [`pwmWriteMask(uint8_t mask, uint8_t dutyCycle, uint16_t frequency)`](#pwmwritemaskuint8_t-mask-uint8_t-dutycycle-uint16_t-frequency)
+    - [`pwmEffectiveFrequency(uint8_t dutyCycle, uint16_t frequency)`](#pwmeffectivefrequencyuint8_t-dutycycle-uint16_t-frequency)
+7. [Controle de Servomotores](#controle-de-servomotores)
+    - [`servoBegin(uint8_t pin, ES_ServoProfile profile)`](#servobeginuint8_t-pin-es_servoprofile-profile)
+    - [Perfis disponíveis](#perfis-disponíveis)
+    - [`servoBegin(uint8_t pin, uint16_t maxAngle, bool continuous, uint16_t minPulse, uint16_t centerPulse, uint16_t maxPulse)`](#servobeginuint8_t-pin-uint16_t-maxangle-bool-continuous-uint16_t-minpulse-uint16_t-centerpulse-uint16_t-maxpulse)
+    - [`servoWrite(uint8_t pin, int16_t value)`](#servowriteuint8_t-pin-int16_t-value)
+    - [`servoWrite(uint8_t pin, int16_t value, uint8_t speed)`](#servowriteuint8_t-pin-int16_t-value-uint8_t-speed)
+    - [`servoSetSpeed(uint8_t pin, uint8_t speed)`](#servosetspeeduint8_t-pin-uint8_t-speed)
+    - [`servoWriteUs(uint8_t pin, uint16_t pulseUs)`](#servowriteusuint8_t-pin-uint16_t-pulseus)
+    - [`servoRead(uint8_t pin)`](#servoreaduint8_t-pin)
+    - [`servoReadUs(uint8_t pin)`](#servoreadusuint8_t-pin)
+    - [`servoIsMoving(uint8_t pin)`](#servoismovinguint8_t-pin)
+    - [`servoAttached(uint8_t pin)`](#servoattacheduint8_t-pin)
+    - [`servoDetach(uint8_t pin)`](#servodetachuint8_t-pin)
+8. [Controle de Motores](#controle-de-motores)
+    - [`motorBegin(uint8_t motorID, uint8_t controlPin1, uint8_t controlPin2)`](#motorbeginuint8_t-motorid-uint8_t-controlpin1-uint8_t-controlpin2)
+    - [`motorRotationA(uint8_t motorID, uint8_t speed)`](#motorrotationauint8_t-motorid-uint8_t-speed)
+    - [`motorRotationB(uint8_t motorID, uint8_t speed)`](#motorrotationbuint8_t-motorid-uint8_t-speed)
+    - [`motorStop(uint8_t motorID)`](#motorstopuint8_t-motorid)
+    - [`invertMotorCommands(uint8_t motorID)`](#invertmotorcommandsuint8_t-motorid)
+    - [`invertMotorStatus(uint8_t motorID)`](#invertmotorstatusuint8_t-motorid)
+    - [`setMotorFrequency(uint8_t motorID, uint8_t frequency)`](#setmotorfrequencyuint8_t-motorid-uint8_t-frequency)
+    - [`getMotorFrequency(uint8_t motorID)`](#getmotorfrequencyuint8_t-motorid)
+9. [Consulta de Contadores](#consulta-de-contadores)
+    - [`pwmErrorCount()`](#pwmerrorcount)
+    - [`pwmOverrunCount()`](#pwmoverruncount)
+10. [Exemplo de Uso com Servomotor Posicional](#exemplo-de-uso-com-servomotor-posicional)
+11. [Exemplos Oficiais](#exemplos-oficiais)
 
-A classe `ES_PCF8574` foi desenvolvida especificamente para o controle do expansor de portas I2C PCF8574 em projetos com ESP32, integrados à ES32Lab. Essa classe permite uma interação direta e eficiente com as GPIOs do expansor, utilizando métodos dedicados para operações digitais e avançadas.
-
-Entre suas funcionalidades, a `ES_PCF8574` oferece:
-- **Leitura e Escrita Digital**: Métodos otimizados para configurar e ler o estado lógico das GPIOs do PCF8574, possibilitando controle direto sobre dispositivos conectados à expansão.
-- **Leitura de Botões**: Recursos dedicados para a detecção de ações em botões, como a manutenção do pressionamento, a detecção do instante de pressão e a liberação, facilitando a integração de botões com diferentes comportamentos de leitura.
-- **Simulação de PWM**: Implementa um simulador de PWM que permite controlar a intensidade de sinais nas GPIOs da expansão, com uma frequência máxima de 200 Hz, ideal para controlar LEDs e outros dispositivos que requerem ajustes de intensidade.
-- **Controle de Motores com Ponte H**: Capacidades de controle de motores DC através da associação de GPIOs do PCF8574 a uma ponte H, incluindo métodos para ajustar a direção e a velocidade, além de possibilitar a inversão de comandos para adequação da fiação.
-
-Com essas funcionalidades, a classe `ES_PCF8574` torna-se uma solução completa e prática para gerenciar múltiplos dispositivos e componentes, ampliando a flexibilidade e o potencial de projetos desenvolvidos com a ES32Lab.
-
-**Nota:** O chip PCF8574 possui um pino de interrupção (INT) que detecta automaticamente mudanças de estado nas GPIOs. Este pino pode ser conectado ao ESP32 para implementar monitoramento eficiente por interrupção, reduzindo o uso de polling e melhorando a responsividade do sistema. O uso do pino INT é opcional e recomendado para aplicações que necessitam de detecção rápida de mudanças ou economia de energia.
 
 ---
+
 
 ## Construtor
 
 ### `ES_PCF8574(uint8_t address = 0x20)`
 
-O construtor `ES_PCF8574` inicializa uma instância da classe para o controle do expansor PCF8574 através do protocolo I2C. O parâmetro `address` define o endereço do PCF8574 no barramento I2C, possibilitando a identificação única do expansor durante a comunicação e evitando conflitos com outros dispositivos conectados. Caso não seja informado, o endereço padrão utilizado é `0x20`.
+Cria uma instância da classe e guarda o endereço do expansor. Declare o objeto fora de `setup()` e `loop()` para que todas as funções do programa possam utilizá-lo.
 
-- **Parâmetro**:
-  - `address`: (opcional) Endereço do PCF8574 no barramento I2C. O valor padrão é `0x20`.
+- **Parâmetro**
+  - `address` representa o endereço I²C de 7 bits. O valor padrão é `0x20`, correspondente a A2, A1 e A0 em GND no PCF8574.
+
+```cpp
+#include <Arduino.h>
+#include <ES32Lab.h>
+
+ES_PCF8574 expander(0x20);  // Expansor da ES32Lab
+```
+
+Se o endereço for `0x20`, você também pode escrever `ES_PCF8574 expander;`. Nos exemplos seguintes, `expander` é o nome do objeto que representa o expansor.
+
 
 ---
+
 
 ## Configuração no `setup()`
 
-Os métodos descritos nesta seção são utilizados na função `setup()` para a configuração inicial do expansor PCF8574, integrado à ES32Lab. O método principal é o `begin()`, que deve ser sempre chamado para iniciar a comunicação I2C com o expansor. Métodos adicionais, como `pwmBegin()` e `motorBegin()`, são opcionais e devem ser utilizados apenas quando for necessário habilitar funcionalidades extras, como o simulador de PWM ou o controle de motores.
+Escolha a inicialização conforme os recursos do projeto. Para saídas digitais e botões, utilize `begin()`. Para gerar PWM percentual, utilize `pwmBegin()`. Os métodos `servoBegin()` e `motorBegin()` já iniciam os recursos necessários ao configurar o primeiro canal.
 
+### `begin()`
 
-### begin()
+Inicializa a comunicação I²C e define o nível inicial das oito portas do expansor.
 
+#### Sintaxe
 
-O método `begin` é o principal para configurar o expansor. Ele inicializa a comunicação I2C, permitindo operações básicas de leitura e escrita nas GPIOs do PCF8574. Agora, além de ativar o simulador PWM, também permite definir se as GPIOs começam em nível lógico LOW (0) ou HIGH (1) através do novo parâmetro `gpioInitLow`.
+```cpp
+boolean begin(boolean gpioInitLow = true, boolean pwmSimulation = false);
+boolean begin(uint8_t address, boolean gpioInitLow = true, boolean pwmSimulation = false);
+```
 
-Se não for necessário utilizar o simulador PWM ou outras funções extras, basta chamar `begin()` sem parâmetros. Para ativar o simulador PWM, utilize `begin(true)`. Para definir o estado inicial das GPIOs, utilize o parâmetro `gpioInitLow`.
+#### Parâmetros
 
-#### Sintaxes disponíveis:
+| Parâmetro | Descrição | Valor padrão |
+| --- | --- | --- |
+| `address` | Seleciona um endereço I²C de `0x08` a `0x77`. | Endereço do objeto |
+| `gpioInitLow` | Com `true`, todas as saídas começam em LOW. Com `false`, começam em HIGH. | `true` |
+| `pwmSimulation` | Com `true`, habilita a geração de PWM por software. | `false` |
 
-**1. Sintaxe básica:**
-`boolean begin(boolean gpioInitLow = true, boolean pwmSimulation = false)`
+#### Retorno
 
-**2. Sintaxe com endereço personalizado:**
-`boolean begin(uint8_t address, boolean gpioInitLow = true, boolean pwmSimulation = false)`
+O método retorna `true` quando conclui a inicialização e `false` quando não consegue inicializar o expansor ou o PWM solicitado.
 
-#### Parâmetros:
-  - `gpioInitLow`: (opcional) Define se as GPIOs do expansor iniciam em LOW (0) ou HIGH (1). Use `true` para iniciar em LOW (padrão) ou `false` para iniciar em HIGH.
-  - `pwmSimulation`: (opcional) Define se o simulador PWM será ativado. Utilize `true` para ativar o PWM ou `false` (padrão) para operar apenas com leitura e escrita digitais.
-  - `address`: (opcional) Permite definir um endereço I2C diferente do configurado no construtor durante a inicialização.
+#### Exemplo de Uso 1
 
-#### Retorno:
-  - Retorna `true` se a comunicação com o expansor foi inicializada com sucesso e o PWM ativado, se solicitado. Retorna `false` caso ocorra algum erro na inicialização.
+Inicializa as portas em LOW para uso digital.
 
-#### Exemplos de uso:
+```cpp
+if (!expander.begin()) return;
+expander.digitalWrite(EX0, HIGH);
+```
 
-**`expander.begin();`**
+#### Exemplo de Uso 2
 
-Inicializa a comunicação I2C com o PCF8574 usando o endereço configurado no construtor, com as GPIOs iniciando em LOW e sem ativar o simulador PWM. Essa configuração é suficiente para operações básicas de leitura e escrita digitais.
+Inicia as saídas em LOW e habilita o PWM. O segundo argumento ativa a simulação.
 
-**`expander.begin(false);`**
+```cpp
+if (!expander.begin(true, true)) return;
+expander.pwmWrite(EX1, 50, 4);
+```
 
-Inicializa a comunicação I2C com o PCF8574 usando o endereço do construtor, com as GPIOs iniciando em HIGH e sem ativar o simulador PWM.
+#### Exemplo de Uso 3
 
-**`expander.begin(true, true);`**
+Seleciona outro endereço. Declarar o endereço como `uint8_t` distingue essa chamada da forma que recebe opções booleanas.
 
-Inicializa a comunicação I2C com o PCF8574 usando o endereço do construtor, com as GPIOs em LOW e ativa o simulador PWM, permitindo o controle PWM com frequência máxima de 200 Hz.
+```cpp
+const uint8_t endereco = 0x21;
+if (!expander.begin(endereco, true, false)) return;
+```
 
-**`expander.begin(0x21, false, true);`**
+### `pwmBegin()`
 
-Inicializa a comunicação I2C com um endereço específico (0x21), com as GPIOs em HIGH e ativa o simulador PWM, sobrescrevendo temporariamente o endereço configurado no construtor.
+Prepara o expansor para gerar PWM. Equivale a `begin(true, true)`.
 
+- **Retorno** — `true` quando a inicialização é concluída ou `false` em caso de falha.
+- **Exemplo de uso** — `if (!expander.pwmBegin()) return;`
 
-### pwmBegin()
+**Dica de uso** — Chame `begin()` ou `pwmBegin()` antes de configurar os canais. Uma nova inicialização redefine as oito saídas e remove os perfis de servo. Para configurar outro servo, chame apenas `servoBegin()` na nova porta.
 
-O método `pwmBegin` é um atalho para inicializar o expansor com o simulador PWM ativado. Ele é equivalente a chamar o método `begin(true)` diretamente. Este método deve ser utilizado quando o projeto exige apenas a ativação do PWM, sem outras operações de configuração.
-
-#### Sintaxe:
-`boolean pwmBegin()`
-
-#### Retorno:
-  - Retorna `true` se a comunicação com o expansor e o simulador PWM foram inicializados com sucesso, ou `false` se houver falha.
-
-#### Exemplo de uso:
-
-**`expander.pwmBegin();`**
-
-Inicializa o expansor PCF8574 com o simulador PWM ativo, permitindo o uso das GPIOs para geração de sinais PWM, com uma frequência máxima de 200 Hz.
-
-### motorBegin()
-
-O método `motorBegin` é utilizado na configuração inicial do controle de motores DC por meio de uma ponte H conectada às GPIOs do expansor. Ele associa duas GPIOs específicas ao controle de um motor, permitindo o uso dos métodos de rotação e parada do motor.
-
-Assim como o método `begin()`, `motorBegin()` deve ser configurado no `setup()`, antes de qualquer comando de rotação. Este método deve ser chamado para cada motor que será controlado pelo expansor.
-
-#### Sintaxe:
-`boolean motorBegin(uint8_t motorID, uint8_t controlPin1, uint8_t controlPin2)`
-
-#### Parâmetros:
-  - `motorID`: Identificação do motor para controle. É usado nos métodos subsequentes de controle de rotação.
-  - `controlPin1`: GPIO do expansor usada como o primeiro pino de controle da ponte H (EX0 a EX7).
-  - `controlPin2`: GPIO do expansor usada como o segundo pino de controle da ponte H (EX0 a EX7).
-
-#### Retorno:
-  - Retorna `true` se o motor foi configurado corretamente.
-
-#### Exemplo de uso:
-
-**`expander.motorBegin(1, EX4, EX5);`**
-
-Configura o motor 1, associando as GPIOs EX4 e EX5 do expansor PCF8574 para o controle por meio de uma ponte H.
 
 ---
 
-### Resumo para Configuração no `setup()`
 
+## Métodos da Classe
 
-1. Sempre utilize **`expander.begin();`** no `setup()` para inicializar a comunicação I2C, com as GPIOs iniciando em LOW (padrão).
-2. Caso precise de funcionalidades adicionais, como PWM, controle de motores ou queira definir o estado inicial das GPIOs:
-   - Use **`expander.begin(false);`** para inicializar as GPIOs em HIGH.
-   - Use **`expander.begin(true, true);`** para inicializar as GPIOs em LOW e ativar o simulador PWM.
-   - Use **`expander.begin(false, true);`** para inicializar as GPIOs em HIGH e ativar o simulador PWM.
-   - Use **`expander.pwmBegin();`** como atalho para ativar apenas o simulador PWM (GPIOs iniciam em LOW).
-   - Use **`expander.motorBegin(motorID, controlPin1, controlPin2);`** para configurar motores.
-3. Certifique-se de que todas as configurações sejam realizadas no `setup()` antes de utilizar os métodos correspondentes no `loop()`.
+Os métodos estão organizados por função. Nos exemplos curtos, utilize as chamadas de configuração dentro de `setup()` e as consultas periódicas dentro de `loop()`.
 
-Com essas configurações, o expansor PCF8574 estará pronto para operar de forma eficiente, com suporte completo às funcionalidades extras oferecidas pela ES32Lab.
+### Scanner I2C
 
-**Atenção:** Se for utilizar a ponte H da ES32Lab, certifique-se de que os jumpers estão conectando as GPIOs do expansor ao circuito da ponte H.
+#### `scanI2C()`
 
-[Clique aqui para ser direcionado para um vídeo explicando como identificar os jumpers de conexão aos circuitos i2C](https://www.youtube.com/watch?v=xpoNbSA8pPM&t=383s)
+Procura dispositivos que respondem no barramento I²C. Utilize a consulta antes de iniciar os sinais quando precisar identificar o endereço de um expansor.
+
+- **Retorno** — Uma `String` com os endereços em hexadecimal separados por vírgula, como `"0x20, 0x21"`. A lista pode estar vazia se nenhum dispositivo responder ou se o barramento não estiver disponível.
+
+```cpp
+Serial.begin(115200);
+Serial.println(expander.scanI2C());
+```
+
 
 ---
 
-## Scanner I2C
 
-### scanI2C()
+### Controle das GPIOs
 
-O método `scanI2C` realiza uma varredura completa no barramento I2C, detectando todos os dispositivos conectados e retornando seus endereços. Essa funcionalidade é particularmente útil para verificar a conectividade e assegurar que os dispositivos estejam corretamente endereçados e ativos no barramento.
+Cada porta pode ser utilizada como entrada ou saída. Para ler um contato externo, primeiro escreva HIGH na porta. Assim o contato poderá levá-la a LOW.
 
-#### Sintaxe:
-`String scanI2C()`
+#### `digitalWrite(uint8_t pin, boolean value)`
 
-#### Retorno:
-- Uma `String` contendo os endereços I2C detectados, formatados em hexadecimal e separados por vírgulas (ex.: "0x20, 0x21, 0x22"). Caso nenhum dispositivo seja encontrado, o método retorna uma `String` vazia (`""`).
+Define o nível de uma saída. A escrita substitui o PWM percentual daquela porta. Se a porta tiver um perfil de servo, libere-o primeiro com `servoDetach()`.
 
-Este método permite uma verificação rápida e eficiente do estado do barramento I2C, facilitando a depuração de conexões e a identificação de dispositivos. Em caso de erro desconhecido, uma mensagem correspondente é incluída na `String` de retorno.
+- **Parâmetros**
+  - `pin` seleciona uma porta de `EX0` a `EX7`.
+  - `value` define o nível desejado, `HIGH` ou `LOW`.
+- **Retorno** — O método é `void`.
+- **Exemplo de uso** — `expander.digitalWrite(EX0, HIGH);`
+
+#### `digitalRead(uint8_t pin)`
+
+Lê o nível elétrico presente na porta selecionada.
+
+- **Parâmetro** — `pin` seleciona uma porta de `EX0` a `EX7`.
+- **Retorno** — `true` indica HIGH. O valor `false` corresponde a LOW ou a uma leitura sem resposta. Para distinguir essas situações, consulte `pwmErrorCount()` antes e depois da leitura.
+
+```cpp
+expander.digitalWrite(EX2, HIGH);  // Libera a porta para a leitura.
+bool nivel = expander.digitalRead(EX2);
+```
+
+
+---
+
+
+### Controle de Botões
+
+Os três métodos preparam a porta para leitura. Para um botão ligado entre a porta e GND, utilize `pullUp = true`. Quando você omite `pullUp`, o padrão é `false` e o botão é considerado pressionado quando a entrada está em HIGH.
+
+#### `btHold(uint8_t pin, boolean pullUp)`
+
+Consulta o estado atual do botão. É útil para manter uma ação enquanto o botão estiver pressionado.
+
+- **Parâmetros** — `pin` indica a porta e `pullUp` seleciona a lógica de acionamento.
+- **Retorno** — `true` enquanto o botão estiver pressionado.
+- **Exemplo de uso** — `expander.digitalWrite(EX0, expander.btHold(EX2, true));`
+
+#### `btPress(uint8_t pin, boolean pullUp)`
+
+Identifica o momento em que o botão é pressionado. Se o botão já estiver pressionado na primeira consulta, essa leitura também registra uma pressão.
+
+- **Parâmetros** — `pin` indica a porta e `pullUp` seleciona a lógica de acionamento.
+- **Retorno** — `true` uma vez a cada nova pressão detectada.
+- **Exemplo de uso** — `if (expander.btPress(EX2, true)) Serial.println("Pressionou");`
+
+#### `btRelease(uint8_t pin, boolean pullUp)`
+
+Identifica a soltura depois de observar o botão pressionado.
+
+- **Parâmetros** — `pin` indica a porta e `pullUp` seleciona a lógica de acionamento.
+- **Retorno** — `true` uma vez a cada soltura detectada.
+- **Exemplo de uso** — `if (expander.btRelease(EX2, true)) Serial.println("Soltou");`
+
+**Dica de uso** — `btPress()` e `btRelease()` guardam estados independentes. Consulte ambos a cada passagem pelo `loop()` se precisar acompanhar as duas transições. Esses métodos não aplicam filtro de repique.
+
+
+---
+
+
+### Simulação de PWM
+
+O ciclo de trabalho, também chamado de *duty cycle*, representa a porcentagem do período em que a saída fica em HIGH. Em um sinal de 20 Hz, cada período dura 50 ms. Com duty de 25%, a saída permanece 12,5 ms em HIGH e 37,5 ms em LOW.
+
+#### `pwmWrite(uint8_t pin, uint8_t dutyCycle, uint16_t frequency)`
+
+Configura uma saída individual após a inicialização do PWM.
+
+- **Parâmetros**
+  - `pin` seleciona uma porta de `EX0` a `EX7`.
+  - `dutyCycle` define o ciclo de trabalho de 0 a 100%. O padrão é 50%.
+  - `frequency` define a frequência em hertz. O padrão é 1 Hz e o limite é 200 Hz.
+- **Retorno** — O método é `void`.
+
+```cpp
+expander.pwmWrite(EX0, 50, 2);   // Dois ciclos por segundo.
+expander.pwmWrite(EX1, 25, 20);  // Vinte ciclos por segundo, com 25% em HIGH.
+```
+
+Duty ou frequência igual a zero solicita LOW. Duty de 100% com frequência positiva mantém a saída em HIGH.
+
+#### `pwmWriteMask(uint8_t mask, uint8_t dutyCycle, uint16_t frequency)`
+
+Aplica um único comando a várias portas. Use esse método, por exemplo, para iniciar dois LEDs com o mesmo ciclo de trabalho e manter as demais portas como estão.
+
+- **Parâmetros**
+  - `mask` seleciona as portas. Cada bit em 1 inclui uma porta, começando por `EX0` à direita.
+  - `dutyCycle` define o ciclo de trabalho do grupo, de 0 a 100%.
+  - `frequency` define a frequência em hertz, até 200 Hz.
+- **Retorno** — `true` quando o comando é aceito. Uma máscara vazia ou um conflito de uso retorna `false`. Para um nível fixo, o retorno inclui a confirmação da escrita.
+
+| Portas desejadas | Máscara | Forma equivalente |
+| --- | --- | --- |
+| EX0 e EX1 | `0b00000011` | `0x03` |
+| EX0 e EX2 | `0b00000101` | `0x05` |
+| EX0 a EX3 | `0b00001111` | `0x0F` |
+| EX0 a EX7 | `0b11111111` | `EX_ALL` |
+
+```cpp
+// A operação << transforma o número da porta em um bit.
+// A operação | reúne as portas no mesmo grupo.
+const uint8_t grupo = (1U << EX0) | (1U << EX2);
+if (!expander.pwmWriteMask(grupo, 50, 20)) return;
+```
+
+Para uma única saída, prefira `pwmWrite(EX0, 50, 20)`. O valor de `EX0` é zero e, como máscara, selecionaria um grupo vazio. Quando todas as portas estiverem livres e destinadas ao mesmo sinal, utilize `expander.pwmWriteMask(EX_ALL, 50, 20);`.
+
+Um comando ativo é recusado para o grupo inteiro se incluir um perfil de servo ou uma das entradas de um motor acionado. Uma máscara que solicite LOW libera os perfis selecionados após confirmação da escrita. Para parar somente um motor, utilize `motorStop()`.
+
+#### `pwmEffectiveFrequency(uint8_t dutyCycle, uint16_t frequency)`
+
+Calcula a frequência nominal para um ciclo de trabalho antes de acionar as saídas. É um método estático e pode ser chamado diretamente pelo nome da classe.
+
+- **Parâmetros** — `dutyCycle` é a porcentagem de tempo em HIGH e `frequency` é a frequência desejada em hertz.
+- **Retorno** — Um `uint16_t` com a frequência nominal em hertz. Níveis constantes retornam zero.
+
+A classe mantém o duty solicitado e reduz a frequência quando necessário para reservar pelo menos 500 µs nominais em cada nível. Por exemplo, 5% de um período a 200 Hz durariam 250 µs. A 100 Hz, os mesmos 5% duram 500 µs.
+
+| Duty | Frequência solicitada | Retorno |
+| ---: | ---: | ---: |
+| 1% | 200 Hz | 20 Hz |
+| 5% | 200 Hz | 100 Hz |
+| 50% | 300 Hz | 200 Hz |
+| 75% | 20 Hz | 20 Hz |
+| 100% | 20 Hz | 0 Hz |
+
+```cpp
+uint16_t frequencia = ES_PCF8574::pwmEffectiveFrequency(5, 200);
+Serial.println(frequencia);  // Exibe 100.
+```
+
+O resultado é um cálculo da programação. Para conferir a frequência física, meça a saída.
+
+
+---
+
+### Controle de Servomotores
+
+A classe utiliza pulsos de 50 Hz, com período de 20 ms. O perfil de cada porta determina como interpretar o valor enviado a `servoWrite()`. Um servo posicional recebe um ângulo. Um servo de giro contínuo recebe o sentido e a intensidade do giro.
+
+A saída do expansor fornece o sinal de controle. Ligue a alimentação do servo a uma fonte adequada ao modelo e mantenha o GND em comum com a ES32Lab. Reserve uma porta livre para cada sinal.
+
+#### `servoBegin(uint8_t pin, ES_ServoProfile profile)`
+
+Inicializa um servomotor com um perfil predefinido. Informe a porta e a constante correspondente ao tipo de servo. A constante é escrita sem aspas.
+
+```cpp
+// Servo posicional de 180 graus.
+if (!expander.servoBegin(EX2, SERVO_TOWERPRO_MG996R_180)) return;
+
+// Servo de giro contínuo.
+if (!expander.servoBegin(EX3, SERVO_MG996R_CONTINUOUS)) return;
+```
+
+- **Parâmetros**
+  - `pin` seleciona uma porta livre de `EX0` a `EX7`.
+  - `profile` seleciona uma das constantes da tabela de perfis.
+- **Retorno** — `true` quando a porta foi configurada ou `false` se o perfil, a porta ou a inicialização forem inválidos.
+
+##### Perfis disponíveis
+
+| Constante para `servoBegin()` | Modelo | Modo ou curso | Mínimo | Centro ou neutro | Máximo |
+| --- | --- | --- | ---: | ---: | ---: |
+| `SERVO_CONTINUOUS` | Genérico | Giro contínuo | 1000 µs | 1500 µs | 2000 µs |
+| `SERVO_TOWERPRO_MG996R_180` | TowerPro MG996R Robot 180° | Posicional de 180° | 1000 µs | 1500 µs | 2000 µs |
+| `SERVO_MG996R_CONTINUOUS` | MG996R de giro contínuo | Giro contínuo | 1000 µs | 1500 µs | 2000 µs |
+| `SERVO_TOWERPRO_SG90` | TowerPro SG90 | Posicional de 180° | 1000 µs | 1500 µs | 2000 µs |
+| `SERVO_TOWERPRO_MG90S` | TowerPro MG90S | Posicional de 180° | 1000 µs | 1500 µs | 2000 µs |
+| `SERVO_FEETECH_FS90` | FEETECH FS90 | Posicional de 120° | 900 µs | 1500 µs | 2100 µs |
+| `SERVO_FEETECH_FS90R` | FEETECH FS90R | Giro contínuo | 700 µs | 1500 µs | 2300 µs |
+| `SERVO_HITEC_HS55` | Hitec HS-55 | Posicional de 120° | 900 µs | 1500 µs | 2100 µs |
+| `SERVO_DFROBOT_SER0049` | DFRobot SER0049 | Posicional de 180° | 500 µs | 1500 µs | 2500 µs |
+| `SERVO_DFROBOT_SER0047` | DFRobot SER0047 | Posicional de 180° | 500 µs | 1500 µs | 2500 µs |
+
+Os valores da tabela são os ajustes iniciais da biblioteca. Confira o curso e os pulsos admitidos pelo seu servo. O nome MG996R e a indicação “360°” sozinhos não identificam o modo de controle. Escolha o perfil contínuo apenas quando o servo aceitar comandos de giro e parada.
+
+#### `servoBegin(uint8_t pin, uint16_t maxAngle, bool continuous, uint16_t minPulse, uint16_t centerPulse, uint16_t maxPulse)`
+
+Permite usar um servo genérico ou calibrar cada porta individualmente. Preencha os argumentos da esquerda para a direita. Os que forem omitidos no fim da chamada recebem os valores padrão.
+
+##### Sintaxe
+
+```cpp
+bool servoBegin(uint8_t pin, uint16_t maxAngle = 180, bool continuous = false,
+                uint16_t minPulse = 1000, uint16_t centerPulse = 1500,
+                uint16_t maxPulse = 2000);
+```
+
+##### Parâmetros
+
+| Parâmetro | Descrição | Padrão |
+| --- | --- | --- |
+| `pin` | Porta livre do expansor, de `EX0` a `EX7`. | Obrigatório |
+| `maxAngle` | Curso do servo posicional, de 1° a 360°. No giro contínuo, a classe ignora esse valor. | `180` |
+| `continuous` | `false` para posição ou `true` para giro contínuo. | `false` |
+| `minPulse` | Largura do pulso em 0° ou giro de −100%. | `1000` µs |
+| `centerPulse` | Largura do pulso no meio do curso ou no neutro. | `1500` µs |
+| `maxPulse` | Largura do pulso no ângulo máximo ou giro de +100%. | `2000` µs |
+
+A calibração deve respeitar `500 ≤ minPulse < centerPulse < maxPulse ≤ 2500`, em microssegundos. Ao informar os pulsos, inclua `true` ou `false` na terceira posição. O centro calibrado divide o curso em duas partes, que podem ter amplitudes de pulso diferentes.
+
+##### Retorno
+
+Retorna `true` quando a configuração é aceita. Retorna `false` para uma porta reservada à ponte H, um curso posicional inválido, uma calibração fora dos limites ou uma falha de inicialização.
+
+##### Exemplo de Uso 1
+
+Configuração pelo curso angular. Cada chamada configura um servo diferente.
+
+```cpp
+if (!expander.servoBegin(EX0)) return;             // Posicional de 180°.
+if (!expander.servoBegin(EX1, 90)) return;         // Posicional de 90°.
+if (!expander.servoBegin(EX2, 360)) return;        // Posicional de 360°.
+if (!expander.servoBegin(EX3, 360, true)) return;  // Giro contínuo.
+```
+
+##### Exemplo de Uso 2
+
+Calibração de um servo de 90° cujo centro corresponde a 1510 µs.
+
+```cpp
+if (!expander.servoBegin(
+    EX2,    // Porta do expansor
+    90,     // Curso máximo em graus
+    false,  // Servo posicional
+    1000,   // Pulso para 0°
+    1510,   // Pulso para 45°
+    2000    // Pulso para 90°
+)) return;
+```
+
+Ao iniciar, um servo posicional aguarda em LOW a primeira ordem de posição. Um servo contínuo começa recebendo o pulso de neutro. Uma nova chamada a `servoBegin()` na mesma porta reinicia a configuração, inclusive a velocidade guardada.
+
+#### `servoWrite(uint8_t pin, int16_t value)`
+
+Comanda o servo usando o modo escolhido em `servoBegin()` e a velocidade configurada para a porta.
+
+- **Parâmetros**
+  - `pin` identifica a porta do servo.
+  - `value` indica o ângulo de 0° até o curso configurado ou o giro de −100 a +100. No giro contínuo, o sinal define o sentido e zero solicita o neutro.
+- **Retorno** — `true` se o comando for aceito. Uma porta sem perfil ou um valor fora da faixa retorna `false`.
+
+| Chamada | Perfil posicional de 180° | Perfil de giro contínuo sem velocidade guardada |
+| --- | --- | --- |
+| `servoWrite(EX2, 45)` | Move para 45°. | Gira a +45%. |
+| `servoWrite(EX2, 0)` | Move para 0°. | Solicita o neutro. |
+| `servoWrite(EX2, -75)` | Recusa o comando. | Gira a −75%. |
+
+No modo posicional, a primeira ordem estabelece a posição de referência diretamente. As próximas podem percorrer uma trajetória gradual. No giro contínuo, o sentido físico depende do servo e da montagem.
+
+#### `servoWrite(uint8_t pin, int16_t value, uint8_t speed)`
+
+Permite escolher a velocidade de um único comando sem modificar o ajuste de `servoSetSpeed()`.
+
+- **Parâmetros**
+  - `pin` identifica a porta do servo.
+  - `value` indica o ângulo desejado ou o sentido do giro. No modo contínuo, qualquer valor positivo de 1 a 100 seleciona um sentido e qualquer valor negativo de −1 a −100 seleciona o outro.
+  - `speed` define a velocidade de 1 a 100%. Zero é inválido como velocidade. Para parar o giro, use `servoWrite(pin, 0)`.
+- **Retorno** — `true` quando o comando é aceito ou `false` quando a configuração ou os valores são inválidos.
+
+```cpp
+// Comandos independentes para um servo posicional já referenciado em EX2.
+expander.servoWrite(EX2, 180, 25);  // Vai a 180° com velocidade de 25%.
+expander.servoWrite(EX2, 90, 50);   // Vai a 90° com velocidade de 50%.
+expander.servoWrite(EX2, 0, 100);   // Envia diretamente a posição de 0°.
+```
+
+Envie cada ordem no momento desejado. Uma nova posição durante o deslocamento substitui o destino anterior. Para completar um percurso antes de iniciar o próximo, consulte `servoIsMoving()`.
+
+No posicional, velocidades de 1 a 99% geram etapas a cada 20 ms, com referência de 300° por segundo. A 25%, o comando de posição avança 75° por segundo. Um ajuste de 100% envia o destino diretamente. No contínuo, a porcentagem controla a intensidade do comando de giro. A velocidade mecânica depende do servo e da carga.
+
+#### `servoSetSpeed(uint8_t pin, uint8_t speed)`
+
+Guarda a velocidade na RAM para os próximos comandos da porta. Para mudar o ajuste, chame o método novamente. Reiniciar o ESP32, remover o perfil ou reconfigurar o servo apaga esse valor. O movimento em andamento mantém a velocidade com que foi iniciado.
+
+- **Parâmetros** — `pin` seleciona o servo e `speed` recebe uma velocidade de 1 a 100%.
+- **Retorno** — `true` se o ajuste for salvo ou `false` se o perfil ou a velocidade forem inválidos.
+
+| Ordem de prioridade | Posicional | Giro contínuo |
+| --- | --- | --- |
+| 1. Velocidade informada em `servoWrite()` | Vale somente para o movimento atual. | O sinal de `value` define o sentido e `speed` define a intensidade. |
+| 2. Velocidade guardada por `servoSetSpeed()` | Vale para as ordens sem velocidade explícita. | O sinal de `value` define o sentido e a velocidade guardada define a intensidade. |
+| 3. Nenhuma velocidade definida | O destino é enviado diretamente. | O próprio `value` define o sentido e a intensidade. |
+
+```cpp
+// Com EX3 configurado para giro contínuo, execute as ordens em momentos distintos.
+expander.servoSetSpeed(EX3, 40);   // Guarda 40% para esta porta.
+expander.servoWrite(EX3, 1);       // Gira a +40%.
+expander.servoWrite(EX3, -1, 80);  // Gira a -80% somente nesta ordem.
+expander.servoWrite(EX3, -1);      // Volta a usar 40%, no sentido negativo.
+expander.servoWrite(EX3, 0);       // Solicita o neutro e conserva o ajuste de 40%.
+```
+
+#### `servoWriteUs(uint8_t pin, uint16_t pulseUs)`
+
+Define diretamente a largura do pulso em microssegundos. É útil para reproduzir o neutro de um servo contínuo ou uma posição cuja largura já seja conhecida.
+
+- **Parâmetros**
+  - `pin` indica a porta do servo.
+  - `pulseUs` deve ficar entre o mínimo e o máximo calibrados. Sem perfil, inicialize o PWM com `pwmBegin()` e utilize de 1000 a 2000 µs. Zero suspende os pulsos.
+- **Retorno** — `true` se o comando foi aceito ou `false` para uma porta indisponível, largura inválida ou comando recusado.
+
+```cpp
+// O neutro deste servo foi calibrado em 1510 µs.
+if (!expander.servoBegin(EX3, 360, true, 1000, 1510, 2000)) return;
+if (!expander.servoWriteUs(EX3, 1510)) return;
+```
+
+Um pulso direto interrompe a trajetória em andamento e conserva a velocidade guardada. Após suspender os pulsos com zero µs, a próxima posição volta a estabelecer uma referência direta.
+
+#### `servoRead(uint8_t pin)`
+
+Consulta o valor atual do comando. Durante uma trajetória posicional, acompanha o ângulo calculado a cada etapa.
+
+- **Parâmetro** — `pin` seleciona a porta.
+- **Retorno** — Um `int16_t` com o ângulo arredondado em graus ou o percentual de giro com sinal. O valor `INT16_MIN` indica que não há comando válido com perfil.
+
+```cpp
+int16_t posicao = expander.servoRead(EX2);
+if (posicao != INT16_MIN) Serial.println(posicao);
+```
+
+#### `servoReadUs(uint8_t pin)`
+
+Consulta a largura programada para o pulso, inclusive quando `servoWriteUs()` foi utilizado sem perfil.
+
+- **Parâmetro** — `pin` seleciona a porta.
+- **Retorno** — Um `uint16_t` com a largura em microssegundos. Zero indica ausência de pulso de servo.
+- **Exemplo de uso** — `uint16_t pulso = expander.servoReadUs(EX2);`
+
+#### `servoIsMoving(uint8_t pin)`
+
+Permite acompanhar um comando sem interromper o restante do programa.
+
+- **Parâmetro** — `pin` seleciona a porta.
+- **Retorno**
+  - No modo posicional, retorna `true` enquanto a trajetória calculada tiver etapas pendentes.
+  - No giro contínuo, retorna `true` enquanto houver uma ordem de giro diferente de zero. Após `servoWriteUs()`, compara o pulso ativo com o neutro.
+  - Sem movimento programado, retorna `false`.
+
+**Dica de uso** — As consultas refletem o comando gerado pelo ESP32. O eixo pode continuar se deslocando depois do fim da trajetória calculada. Uma ordem direta a 100% pode devolver `false` imediatamente. Para confirmar a posição física, é necessário um sensor.
+
+#### `servoAttached(uint8_t pin)`
+
+Verifica se existe um perfil associado à porta, mesmo antes do primeiro comando de posição.
+
+- **Parâmetro** — `pin` seleciona a porta.
+- **Retorno** — `true` para uma porta configurada e `false` para uma porta sem perfil. A consulta independe da presença física do servo.
+- **Exemplo de uso** — `if (expander.servoAttached(EX2)) expander.servoWrite(EX2, 90);`
+
+#### `servoDetach(uint8_t pin)`
+
+Interrompe os pulsos, solicita LOW e libera a porta para outra função. A alimentação do servo permanece conectada.
+
+- **Parâmetro** — `pin` seleciona a porta.
+- **Retorno** — `true` quando o perfil é liberado após a confirmação da escrita. Retorna `false` se a porta não tiver perfil ou se a escrita não for confirmada.
+
+| Objetivo em um servo de giro contínuo | Chamada | Perfil após o comando |
+| --- | --- | --- |
+| Manter o sinal de neutro | `expander.servoWrite(EX3, 0);` | Mantido |
+| Suspender os pulsos | `expander.servoWriteUs(EX3, 0);` | Mantido |
+| Reutilizar a porta | `expander.servoDetach(EX3);` | Removido |
+
+
+---
+
+### Controle de Motores
+
+Cada motor DC utiliza duas entradas da ponte H. A classe identifica até quatro pares pelo parâmetro `motorID`, de 0 a 3. A ponte H integrada à ES32Lab atende a dois motores.
+
+| Motor na placa | `motorID` sugerido | `controlPin1` | `controlPin2` |
+| --- | ---: | --- | --- |
+| Primeiro motor | 0 | `EX4` | `EX5` |
+| Segundo motor | 1 | `EX6` | `EX7` |
+
+Ao usar os dois motores da placa, reserve `EX4` a `EX7` para a ponte H. As demais portas podem receber outros comandos, como o sinal de um servo em `EX2`. Utilize uma alimentação adequada para os motores.
+
+#### `motorBegin(uint8_t motorID, uint8_t controlPin1, uint8_t controlPin2)`
+
+Associa um par de saídas ao motor e inicia as duas em LOW.
+
+- **Parâmetros**
+  - `motorID` identifica o motor, de 0 a 3.
+  - `controlPin1` e `controlPin2` selecionam duas portas distintas e disponíveis.
+- **Retorno** — `true` se o par foi configurado. Retorna `false` se o identificador ou as portas forem inválidos, se houver conflito de uso ou se a inicialização falhar.
+
+```cpp
+if (!expander.motorBegin(0, EX4, EX5)) return;
+if (!expander.motorBegin(1, EX6, EX7)) return;
+```
+
+#### `motorRotationA(uint8_t motorID, uint8_t speed)`
+
+Comanda o giro no sentido A. No mapeamento padrão, a primeira porta fica em LOW e o comando de velocidade é aplicado à segunda.
+
+- **Parâmetros** — `motorID` seleciona o motor e `speed` define o duty de 0 a 100%. Zero solicita a parada.
+- **Retorno** — O método é `void`.
+- **Exemplo de uso** — `expander.motorRotationA(0, 60);`
+
+#### `motorRotationB(uint8_t motorID, uint8_t speed)`
+
+Comanda o giro no sentido B. No mapeamento padrão, o comando de velocidade é aplicado à primeira porta e a segunda fica em LOW.
+
+- **Parâmetros** — `motorID` seleciona o motor e `speed` define o duty de 0 a 100%. Zero solicita a parada.
+- **Retorno** — O método é `void`.
+- **Exemplo de uso** — `expander.motorRotationB(1, 60);`
+
+#### `motorStop(uint8_t motorID)`
+
+Solicita LOW nas duas entradas da ponte H e mantém o par associado ao motor.
+
+- **Parâmetro** — `motorID` identifica o motor.
+- **Retorno** — O método é `void`.
+- **Exemplo de uso** — `expander.motorStop(0);`
+
+#### `invertMotorCommands(uint8_t motorID)`
+
+Troca os sentidos A e B para os próximos comandos daquele motor. Uma segunda chamada restaura o mapeamento anterior. Essa opção é útil quando os motores das rodas estão montados em posições espelhadas.
+
+- **Parâmetro** — `motorID` identifica o motor.
+- **Retorno** — O método é `void`.
+- **Exemplo de uso** — `expander.invertMotorCommands(1);`
+
+#### `invertMotorStatus(uint8_t motorID)`
+
+Consulta o mapeamento dos sentidos de rotação.
+
+- **Parâmetro** — `motorID` identifica o motor.
+- **Retorno** — `true` indica comandos invertidos. O valor `false` indica o mapeamento original ou um identificador inválido.
+- **Exemplo de uso** — `bool invertido = expander.invertMotorStatus(1);`
+
+#### `setMotorFrequency(uint8_t motorID, uint8_t frequency)`
+
+Define a frequência para o próximo comando de rotação. Cada motor possui sua própria configuração.
+
+- **Parâmetros**
+  - `motorID` identifica o motor.
+  - `frequency` indica a frequência em hertz. Use de 1 a 200 Hz. O padrão é 20 Hz. O valor zero solicita a parada na próxima ordem de rotação.
+- **Retorno** — O método é `void`.
+
+```cpp
+expander.setMotorFrequency(0, 20);
+expander.motorRotationA(0, 50);
+```
+
+#### `getMotorFrequency(uint8_t motorID)`
+
+Consulta a frequência escolhida para o motor.
+
+- **Parâmetro** — `motorID` identifica o motor.
+- **Retorno** — Um `uint8_t` com a frequência configurada em hertz. Um identificador inválido retorna zero.
+
+Para calcular a frequência nominal considerando a velocidade desejada, combine a consulta com `pwmEffectiveFrequency()`.
+
+```cpp
+uint8_t pedido = expander.getMotorFrequency(0);
+uint16_t nominal = ES_PCF8574::pwmEffectiveFrequency(50, pedido);
+```
+
+
+---
+
+
+### Consulta de Contadores
+
+As duas consultas retornam valores acumulados desde a criação do objeto. Para acompanhar um intervalo, guarde o valor inicial e subtraia-o da próxima leitura.
+
+#### `pwmErrorCount()`
+
+Consulta as ocorrências de falha em leituras e escritas do expansor e na programação do temporizador.
+
+- **Retorno** — Um `uint32_t` com o total de ocorrências. Os endereços ausentes durante `scanI2C()` ficam fora da contagem.
+- **Exemplo de uso** — `uint32_t erros = expander.pwmErrorCount();`
+
+#### `pwmOverrunCount()`
+
+Consulta quantas vezes um canal precisou tratar duas ou mais transições vencidas ou descartar um ciclo de servo por atraso.
+
+- **Retorno** — Um `uint32_t` com o total de ocorrências acumuladas.
+- **Exemplo de uso** — `uint32_t atrasos = expander.pwmOverrunCount();`
+
+
+---
+
+
+## Exemplo de Uso com Servomotor Posicional
+
+Este programa alterna a posição de um servo em `EX2` entre 45° e 135°. O percurso de ida usa os 40% guardados por `servoSetSpeed()`. Na volta, `servoWrite()` aplica 80% apenas àquela ordem. A próxima ida volta a utilizar 40%.
+
+A classe `ES_TimeInterval` mantém um intervalo mínimo de dois segundos entre as ordens. A consulta `servoIsMoving()` permite aguardar o fim de uma trajetória sem bloquear o restante do programa.
 
 ```cpp
 #include <Arduino.h>
 #include <ES32Lab.h>
 
-ES_PCF8574 expander;  // O endereço I2C não é obrigatório para o método scanI2C() no momento de instanciar o objeto
+ES_PCF8574 expander(0x20);
+ES_TimeInterval intervalo;
+bool pronto = false;
+bool ida = true;
 
 void setup() {
-  Serial.begin(115200);
-  expander.begin();
+    Serial.begin(115200);
 
-  String i2cDevices = expander.scanI2C();
-  if (i2cDevices != "") {
-    Serial.println("Dispositivos I2C encontrados:");
-    Serial.println(i2cDevices);
-  } else {
-    Serial.println("Nenhum dispositivo I2C encontrado.");
-  }
+    // Configure EX2 and set the initial position. | Configura EX2 e a posição inicial.
+    if (!expander.servoBegin(EX2, SERVO_TOWERPRO_MG996R_180) ||
+        !expander.servoWrite(EX2, 45) ||
+        !expander.servoSetSpeed(EX2, 40)) {
+        Serial.println("Falha ao configurar o servo.");
+        return;
+    }
+
+    intervalo.resetMillis();
+    pronto = true;
 }
 
 void loop() {
+    if (!pronto || expander.servoIsMoving(EX2)) return;
+    if (!intervalo.intervalMillis(2000)) return;
+
+    if (ida) {
+        // Use the saved speed. | Usa a velocidade de 40% configurada no setup().
+        pronto = expander.servoWrite(EX2, 135);
+    } else {
+        // Override speed once. | Aplica 80% somente no retorno.
+        pronto = expander.servoWrite(EX2, 45, 80);
+    }
+
+    if (pronto) ida = !ida;
+    else Serial.println("Comando de servo recusado.");
 }
 ```
+
 
 ---
 
-## Métodos para Controle das GPIOs
 
-Esses métodos permitem o controle direto das GPIOs do expansor PCF8574, integrado à ES32Lab, possibilitando operações básicas de leitura e escrita em cada pino disponível. Com essas funções, é possível configurar o estado lógico de cada GPIO e monitorar entradas digitais conectadas ao expansor.
+## Exemplos Oficiais
 
-### digitalWrite()
+Na Arduino IDE, abra **Arquivo > Exemplos > ES32Lab**. No PlatformIO, consulte a pasta `examples` da biblioteca.
 
-O método `digitalWrite` configura uma GPIO específica do PCF8574, parte integrante da ES32Lab, para um valor lógico determinado, permitindo o controle de dispositivos conectados à expansão, como LEDs e relés. Com ele, é possível ativar ou desativar componentes de maneira precisa e simplificada, simulando o comportamento das funções nativas `digitalWrite` do ESP32.
-
-#### Sintax:
-`digitalWrite(uint8_t pin, boolean value)`
-
-#### Parâmetros:
-  - `pin`: Número da GPIO no expansor PCF8574 que será configurada (EX0 a EX7), permitindo o acesso direto a cada pino.
-  - `value`: Valor lógico a ser atribuído à GPIO (use `true` para HIGH e `false` para LOW), definindo o estado de ativação do pino.
-
-Esse método fornece um meio essencial de controlar dispositivos conectados ao PCF8574 da ES32Lab, ideal para projetos que requerem controle de saída em uma interface I2C expandida.
-
-#### Exemplo de Uso: digitalWrite()
-
-Este exemplo demonstra como utilizar o método `digitalWrite()` para controlar o estado lógico de uma GPIO no expansor PCF8574. No caso, o LED conectado à GPIO EX0 na ES32Lab pisca intermitentemente, alternando entre os estados HIGH e LOW com um intervalo de 1 segundo.
-
-- Quando a GPIO EX0 é configurada como `HIGH`, o LED é aceso.
-- Quando a GPIO EX0 é configurada como `LOW`, o LED é apagado.
-- Este exemplo é ideal para demonstrar o controle básico de dispositivos conectados às GPIOs do expansor.
-
-**Atenção:** Se for utilizar os LEDs integrados da ES32Lab, certifique-se de que os jumpers estão conectando as GPIOs do expansor ao circuito dos LEDs. 
-
-[Clique aqui para ser direcionado para um vídeo explicando como identificar os jumpers de conexão aos circuitos i2C](https://www.youtube.com/watch?v=xpoNbSA8pPM&t=383s)
-
-```cpp
-#include <Arduino.h>
-#include <ES32Lab.h>
-
-ES_PCF8574 expander(0x20);  // Instancia o objeto 'expander' com o endereço fornecido do PCF8574
-
-void setup() {
-  expander.begin();  // Inicializa o expansor I2C PCF8574
-}
-
-void loop() {
-  expander.digitalWrite(EX0, HIGH);  // Define a GPIO EX0 como HIGH (acende o LED)
-  delay(1000);  // Aguarda 1 segundo
-  
-  expander.digitalWrite(EX0, LOW);  // Define a GPIO EX0 como LOW (apaga o LED)
-  delay(1000);  // Aguarda 1 segundo
-}
-```
-
-### digitalRead()
-
-O método `digitalRead` lê o estado lógico atual de uma GPIO específica do PCF8574, integrado à ES32Lab, permitindo verificar se o pino está em estado HIGH ou LOW. Ele é útil para monitorar entradas digitais, como sensores ou botões, conectados à expansão I2C.
-
-#### Sintaxe:
-`boolean digitalRead(uint8_t pin)`
-
-#### Parâmetros:
-  - `pin`: Número da GPIO no expansor PCF8574 a ser lida (EX0 a EX7), identificando o pino que será monitorado.
-
-#### Retorno:
-  - Um valor lógico da GPIO, retornando `0` para LOW e `1` para HIGH.
-
-Ao possibilitar a leitura do estado lógico de cada GPIO, o método `digitalRead` facilita o monitoramento em tempo real de sensores e dispositivos digitais conectados ao PCF8574 da ES32Lab, ampliando a capacidade do ESP32 de reagir a entradas externas por meio da interface I2C.
-
-#### Exemplo de Uso: digitalRead()
-
-Este exemplo demonstra como utilizar o método `digitalRead()` para realizar uma leitura digital em uma GPIO do expansor PCF8574. No caso, a GPIO EX0 do expansor é monitorada, e o valor lógico lido (HIGH ou LOW) é exibido no monitor serial.
-
-- Se a GPIO EX0 receber um sinal lógico HIGH, será exibido o número `1` no terminal serial.
-- Se a GPIO EX0 estiver em estado LOW, será exibido o número `0`.
-
-**Atenção:** Certifique-se de que o dispositivo conectado à GPIO EX0 esteja devidamente configurado e que a tensão lógica utilizada seja compatível (3.3V ou 5V). Para conexões feitas através dos circuitos da ES32Lab, consulte os jumpers de configuração.
-
-[Clique aqui para ser direcionado para um vídeo explicando como identificar os jumpers de conexão aos circuitos i2C](https://www.youtube.com/watch?v=xpoNbSA8pPM&t=383s)
-
-```cpp
-#include <Arduino.h>
-#include <ES32Lab.h>
-
-ES_PCF8574 expander(0x20);  // Instancia o objeto 'expander' com o endereço fornecido do PCF8574
-
-void setup() {
-  Serial.begin(115200);  // Inicializa a comunicação serial
-  expander.begin();      // Inicializa o expansor I2C PCF8574
-}
-
-void loop() {
-  boolean readExpander;               // Variável para armazenar o valor lido da GPIO do expansor
-  readExpander = expander.digitalRead(EX0);  // Lê o estado lógico da GPIO EX0
-  Serial.println(readExpander);      // Exibe o valor lido no terminal serial
-  delay(1000);                       // Aguarda 1 segundo
-}
-```
+- [Exemplos da classe ES_PCF8574](https://github.com/ESDeveloperBR/ES32Lab/tree/main/examples/i2C_Expander) com leitura digital, botões e controle de motores.
+- [Controle individual de PWM](https://github.com/ESDeveloperBR/ES32Lab/blob/main/examples/i2C_Expander/i2C_pwm/i2C_pwm.ino) em `EX0` e `EX1`.
+- O exemplo `examples/i2C_Expander/i2C_pwmMask/i2C_pwmMask.ino` utiliza um grupo de saídas.
+- O exemplo `examples/i2C_Servo/i2C_Servo.ino` combina um servo posicional em `EX2` com um servo de giro contínuo em `EX3`.
 
 ---
 
-## Controle de Botões
-
-A classe `ES_PCF8574`, integrada à ES32Lab, oferece métodos dedicados para monitorar GPIOs configuradas como botões. Com esses métodos, é possível detectar ações de pressão, manutenção e liberação de um botão, tornando o controle de dispositivos interativos mais preciso e responsivo. Cada método permite configurar o nível lógico que representa o estado de pressionado ou solto, oferecendo flexibilidade para diferentes tipos de hardware.
-
-### btHold()
-
-
-O método `btHold` verifica se um botão conectado a uma GPIO do expansor está pressionado, retornando `true` enquanto o botão permanece pressionado, de acordo com a configuração do parâmetro `pullUp`. Ele é útil para monitorar ações de longa duração, como pressionamentos constantes ou contínuos.
-
-#### Sintaxe:
-`boolean btHold(uint8_t pin, boolean pullUp = false)`
-
-#### Parâmetros:
-  - `pin`: Número da GPIO usada como entrada de botão no expansor PCF8574 (EX0 a EX7).
-  - `pullUp`: (opcional) Define a lógica de leitura do botão:
-    - `true`: considera o botão pressionado quando o pino está em LOW (configuração típica com resistor de pull-up).
-    - `false`: considera o botão pressionado quando o pino está em HIGH (configuração sem pull-up). O padrão é `false`.
-
-#### Retorno:
-  - Retorna `true` enquanto o botão estiver sendo pressionado, e `false` caso contrário.
-
-#### Exemplo de uso:
-
-**`expander.btHold(EX2, true);`**
-
-Verifica se o botão conectado à GPIO EX2 está pressionado, considerando a configuração com pull-up (pressionado = LOW).
-
-### btPress()
-
-
-O método `btPress` detecta o momento exato em que o botão é pressionado, considerando a configuração do parâmetro `pullUp`. Este método é ideal para detectar o primeiro instante do pressionamento do botão, ativando ações com base nesse evento.
-
-#### Sintaxe:
-`boolean btPress(uint8_t pin, boolean pullUp = false)`
-
-#### Parâmetros:
-  - `pin`: Número da GPIO usada como entrada de botão no expansor PCF8574 (EX0 a EX7).
-  - `pullUp`: (opcional) Define a lógica de leitura do botão:
-    - `true`: considera o botão pressionado quando o pino está em LOW (configuração típica com resistor de pull-up).
-    - `false`: considera o botão pressionado quando o pino está em HIGH (configuração sem pull-up). O padrão é `false`.
-
-#### Retorno:
-  - Retorna `true` no instante em que o botão é pressionado, e `false` caso contrário.
-
-#### Exemplo de uso:
-
-**`expander.btPress(EX3, true);`**
-
-Detecta o momento exato em que o botão conectado à GPIO EX3 é pressionado, considerando a configuração com pull-up (pressionado = LOW).
-
-### btRelease()
-
-
-O método `btRelease` identifica o momento exato em que o botão conectado à GPIO do expansor é liberado, considerando a configuração do parâmetro `pullUp`. Esse método é útil para ações que devem ser executadas no instante da liberação do botão.
-
-#### Sintaxe:
-`boolean btRelease(uint8_t pin, boolean pullUp = false)`
-
-#### Parâmetros:
-  - `pin`: Número da GPIO usada como entrada de botão no expansor PCF8574 (EX0 a EX7).
-  - `pullUp`: (opcional) Define a lógica de leitura do botão:
-    - `true`: considera o botão liberado quando o pino está em HIGH (configuração típica com resistor de pull-up).
-    - `false`: considera o botão liberado quando o pino está em LOW (configuração sem pull-up). O padrão é `false`.
-
-#### Retorno:
-  - Retorna `true` no instante em que o botão é liberado, e `false` caso contrário.
-
-#### Exemplo de uso:
-
-**`expander.btRelease(EX4, true);`**
-
-Detecta o momento exato em que o botão conectado à GPIO EX4 é liberado, considerando a configuração com pull-up (liberado = HIGH).
-
-### Exemplo de Uso: Controle de Botões no expansor i2C
-
-
-Este exemplo demonstra como utilizar os métodos `btPress()`, `btHold()`, e `btRelease()` para monitorar o estado de um botão conectado à GPIO EX0 do expansor PCF8574 na ES32Lab. Esses métodos permitem detectar os seguintes estados do botão:
-
-- **btPress()**: Detecta o momento exato em que o botão é pressionado, de acordo com a lógica definida pelo parâmetro `pullUp`.
-- **btHold()**: Detecta quando o botão está sendo mantido pressionado, de acordo com a lógica definida pelo parâmetro `pullUp`.
-- **btRelease()**: Detecta o momento exato em que o botão é solto, de acordo com a lógica definida pelo parâmetro `pullUp`.
-
-**Como utilizar o parâmetro `pullUp`:**
-- Se o botão estiver ligado entre a GPIO e o GND, e houver um resistor de pull-up (interno ou externo), utilize `pullUp = true`. Assim, o botão será considerado pressionado quando o pino estiver em LOW.
-- Se o botão estiver ligado entre a GPIO e o VCC, sem resistor de pull-up, utilize `pullUp = false`. Assim, o botão será considerado pressionado quando o pino estiver em HIGH.
-
-**Descrição do funcionamento:**
-- Com `pullUp = true`, o botão é identificado como pressionado quando a GPIO está em LOW (configuração mais comum com resistor de pull-up).
-- Com `pullUp = false`, o botão é identificado como pressionado quando a GPIO está em HIGH.
-- Caso não tenha um botão físico conectado, você pode simular a interação utilizando um fio jumper. Conecte uma extremidade do jumper à GPIO EX0 do expansor e a outra a uma fonte de tensão de 3.3V (ou GND, conforme a lógica escolhida). Ao tocar e remover o fio, o sistema irá detectar as ações de pressão, manutenção e liberação.
-
-Este exemplo é ideal para entender o comportamento do controle de botões e permite simulação básica mesmo sem o hardware completo.
-
-**Atenção:** Certifique-se de que o jumper ou botão esteja conectado corretamente à GPIO do expansor e, para conexões feitas através dos circuitos da ES32Lab, consulte os jumpers de configuração.
-
-[Clique aqui para ser direcionado para um vídeo explicando como identificar os jumpers de conexão aos circuitos i2C](https://www.youtube.com/watch?v=xpoNbSA8pPM&t=383s)
-
-```cpp
-#include <Arduino.h>
-#include <ES32Lab.h>
-
-ES_PCF8574 expander(0x20);  // Instancia o objeto 'expander' com o endereço fornecido do PCF8574
-
-void setup() {
-  Serial.begin(115200);
-  expander.begin();  // Inicializa o expansor I2C PCF8574
-}
-
-void loop() {
-  if (expander.btPress(EX0)) {  // Detecta quando o botão conectado à GPIO EX0 é pressionado
-    Serial.println("Button 0 Press");
-  }
-
-  if (expander.btHold(EX0)) {  // Detecta quando o botão conectado à GPIO EX0 está sendo mantido pressionado
-    Serial.println("Button 0 Hold");
-    delay(500);  // Aguarda 500 milissegundos antes de repetir a mensagem
-  }
-
-  if (expander.btRelease(EX0)) {  // Detecta quando o botão conectado à GPIO EX0 é solto
-    Serial.println("Button 0 Released");
-  }
-}
-
-```
-
-----
-
-## Simulação de PWM
-
-A classe `ES_PCF8574`, integrada à ES32Lab, oferece uma funcionalidade de simulação de PWM para as GPIOs do expansor PCF8574. Essa simulação permite o controle de intensidade de dispositivos como LEDs e pequenos motores, com um sinal de saída ajustável em frequência e duty cycle. A frequência máxima suportada pelo simulador PWM é de **200 Hz**, devido às limitações de comunicação no barramento I2C.
-
-Para utilizar o método de simulação de PWM, é necessário que o simulador esteja ativo. Isso pode ser feito inicializando o expansor com `begin(true)` ou `pwmBegin()`. Uma vez ativado, o simulador PWM permite o ajuste de intensidade ou velocidade em dispositivos conectados às GPIOs.
-
-### pwmWrite()
-
-O método `pwmWrite` configura uma GPIO do expansor PCF8574 para gerar um sinal PWM simulado, com duty cycle e frequência especificados. Isso possibilita um controle preciso sobre a intensidade ou a velocidade de dispositivos conectados, proporcionando uma forma prática de simular PWM mesmo em um expansor I2C que não é projetado para operações de alta velocidade.
-
-#### Sintaxe:
-`void pwmWrite(uint8_t pin, uint8_t dutyCycle, uint8_t frequency)`
-
-#### Parâmetros:
-  - `pin`: Número da GPIO a ser configurada para o PWM (EX0 a EX7), definindo o pino de saída do sinal.
-  - `dutyCycle`: Ciclo de trabalho do sinal PWM, ajustável entre 0% e 100%, onde 0% significa desativado e 100% significa intensidade máxima.
-  - `frequency`: Frequência do sinal PWM, configurável entre 0 Hz e 200 Hz, sendo o limite máximo imposto pelo expansor para garantir a estabilidade do sinal.
-
-Esse método torna possível controlar a intensidade de componentes analógicos, simulando um sinal PWM de baixa frequência diretamente nas GPIOs da expansão da ES32Lab.
-
-#### Exemplo de uso:
-
-**`expander.pwmWrite(EX5, 50, 100);`**
-
-Configura a GPIO EX5 do expansor PCF8574 para emitir um sinal PWM simulado com duty cycle de 50% e frequência de 100 Hz. Esse ajuste resulta em uma saída com metade da intensidade máxima, ideal para controle de brilho de LEDs ou ajuste de velocidade em pequenos motores.
-
-### Exemplo de Código - PWM com Expansor I2C
-
-Este exemplo demonstra como ativar o simulador de pulso PWM no expansor I2C da ES32Lab, controlando a frequência de pisca de dois LEDs integrados. No código, o LED branco da ES32Lab pisca duas vezes por segundo, enquanto o LED laranja pisca quatro vezes por segundo, ambos de forma intermitente com um duty cycle de 50%.
-
-**Importante:** Para que os LEDs branco e laranja da ES32Lab funcionem com o código proposto, é necessário garantir que o jumper branco de cada um desses LEDs esteja devidamente conectado. 
-
-[Clique aqui para ser direcionado para um vídeo explicando como identificar os jumpers de conexão aos circuitos i2C](https://www.youtube.com/watch?v=xpoNbSA8pPM&t=383s)
- 
-
-```cpp
-#include <Arduino.h>
-#include <ES32Lab.h>  // Library used to facilitate the use of the ES32Lab board | LIB utilizada para facilitar a utilização da placa ES32Lab
-ES_PCF8574 expander(0x20);  // Instantiates the 'expander' object with the given address | Instancia o objeto 'expander' com o endereço fornecido.
-
-void setup() {
-  Serial.begin(115200);
-
-  expander.pwmBegin();  // Starts the I2C expander by enabling the PWM simulator. An alternative to enable the PWM simulator of the I2C expander is to use the command 'begin(true)'. | Inicia o expansor I2C ativando o simulador PWM. Uma alternativa para ativar o simulador PWM do expansor I2C é utilizando o comando 'begin(true)'.
-  expander.pwmWrite(EX0, 50, 2);  // Enables the PWM simulator on pin EX0 with a duty cycle of 50% and a frequency of 2 hertz. | Ativa o simulador PWM no pino EX0, com um ciclo de trabalho de 50% e frequência de 2 hertz.
-  expander.pwmWrite(EX1, 50, 4);  // Enables the PWM simulator on pin EX1 with a duty cycle of 50% and a frequency of 4 hertz. | Ativa o simulador PWM no pino EX1, com um ciclo de trabalho de 50% e frequência de 4 hertz.
-}
-
-void loop() {
-
-}
-```
-
----
-
-## Controle de Motores
-
-A classe `ES_PCF8574`, integrada à ES32Lab, facilita o controle de motores DC por meio de uma ponte H associada às GPIOs do expansor. Para utilizar os métodos de controle de motores, é necessário configurar os parâmetros com o método `motorBegin()` no `setup()`. Esse processo inicializa as GPIOs do expansor para funcionar como pinos de controle para o motor especificado.
-
-### motorBegin()
-
-O método `motorBegin` associa duas GPIOs do PCF8574 a uma ponte H, preparando-as para o controle de um motor DC. Esse método deve ser chamado uma vez na função `setup()` para cada motor a ser controlado.
-
-#### Sintaxe:
-`boolean motorBegin(uint8_t motorID, uint8_t controlPin1, uint8_t controlPin2)`
-
-#### Parâmetros:
-  - `motorID`: Identificação do motor para controle. Esse valor é usado nos métodos de rotação e parada.
-  - `controlPin1`: Pino de controle 1 do motor (EX0 a EX7), conectando a um dos terminais da ponte H.
-  - `controlPin2`: Pino de controle 2 do motor (EX0 a EX7), conectando ao segundo terminal da ponte H.
-
-#### Retorno:
-  - Retorna `true` se o motor for inicializado corretamente.
-
-#### Exemplo de uso:
-
-**`expander.motorBegin(1, EX4, EX5);`**
-
-Inicializa o controle do motor 1, associando as GPIOs EX4 e EX5 do expansor PCF8574 para operação com uma ponte H.
-
-### motorRotationA()
-
-O método `motorRotationA` ativa a rotação do motor em uma direção específica (sentido A) com a velocidade indicada. 
-
-#### Sintaxe:
-`void motorRotationA(uint8_t motorID, uint8_t speed)`
-
-#### Parâmetros:
-  - `motorID`: Identificação do motor para controle.
-  - `speed`: Velocidade do motor, variando entre 0% e 100%.
-
-#### Exemplo de uso:
-
-**`expander.motorRotationA(1, 8);`**
-
-Ativa o motor 1 no sentido A a uma velocidade de 8% da máxima.
-
-### motorRotationB()
-
-O método `motorRotationB` ativa a rotação do motor no sentido oposto (sentido B) com a velocidade indicada.
-
-#### Sintaxe:
-`void motorRotationB(uint8_t motorID, uint8_t speed)`
-
-#### Parâmetros:
-  - `motorID`: Identificação do motor para controle.
-  - `speed`: Velocidade do motor, variando entre 0% e 100%.
-
-#### Exemplo de uso:
-
-**`expander.motorRotationB(1, 50);`**
-
-Ativa o motor 1 no sentido B a uma velocidade de 50% da máxima.
-
-### motorStop()
-
-O método `motorStop` para o motor indicado, desativando os sinais de controle nas GPIOs associadas.
-
-#### Sintaxe:
-`void motorStop(uint8_t motorID)`
-
-#### Parâmetro:
-  - `motorID`: Identificação do motor para controle.
-
-#### Exemplo de uso:
-
-**`expander.motorStop(1);`**
-
-Para o motor 1.
-
-### invertMotorCommands()
-
-O método `invertMotorCommands` inverte a direção dos comandos de rotação para o motor especificado, ajustando o sentido de rotação sem alterar a fiação.
-
-#### Sintaxe:
-`void invertMotorCommands(uint8_t motorID)`
-
-#### Parâmetro:
-  - `motorID`: Identificação do motor para controle.
-
-#### Exemplo de uso:
-
-**`expander.invertMotorCommands(1);`**
-
-Inverte os comandos de rotação do motor 1.
-
-### invertMotorStatus()
-
-O método `invertMotorStatus` verifica se os comandos de rotação do motor foram invertidos.
-
-#### Sintaxe:
-`boolean invertMotorStatus(uint8_t motorID)`
-
-#### Parâmetro:
-  - `motorID`: Identificação do motor para controle.
-
-#### Retorno:
-  - Retorna `true` se os comandos foram invertidos, `false` caso contrário.
-
-#### Exemplo de uso:
-
-**`expander.invertMotorStatus(1);`**
-
-Retorna `true` se os comandos do motor 1 foram invertidos.
-
-### getMotorFrequency()
-
-O método `getMotorFrequency` obtém a frequência de operação associada ao motor.
-
-#### Sintaxe:
-`uint8_t getMotorFrequency(uint8_t motorID)`
-
-#### Parâmetro:
-  - `motorID`: Identificação do motor para controle.
-
-#### Retorno:
-  - Frequência atual do motor em hertz.
-
-#### Exemplo de uso:
-
-**`expander.getMotorFrequency(1);`**
-
-Obtém a frequência configurada para o motor 1.
-
-### setMotorFrequency()
-
-O método `setMotorFrequency` define uma nova frequência de operação para o motor especificado.
-
-#### Sintaxe:
-`void setMotorFrequency(uint8_t motorID, uint8_t frequency)`
-
-#### Parâmetros:
-  - `motorID`: Identificação do motor para controle.
-  - `frequency`: Frequência desejada para o motor, em hertz.
-
-#### Exemplo de uso:
-
-**`expander.setMotorFrequency(1, 50);`**
-
-Define a frequência de operação do motor 1 para 50 Hz.
-
-### Exemplo Completo de Controle de Motor
-Este exemplo demonstra como configurar e controlar um motor com a ES32Lab usando o expansor I2C PCF8574. O motor gira em um sentido por um período de tempo e depois inverte a direção, repetindo o ciclo.
-[Clique aqui para ser direcionado para um vídeo explicando como identificar os jumpers de conexão aos circuitos i2C](https://www.youtube.com/watch?v=xpoNbSA8pPM&t=383s)
-
-
-```cpp
-#include <Arduino.h>
-#include <ES32Lab.h>  // Biblioteca para facilitar o uso da ES32Lab
-
-ES_PCF8574 expander(0x20);  // Instancia o objeto 'expander' com o endereço fornecido
-
-void setup() {
-  expander.motorBegin(1, EX4, EX5); // Configura o motor 1 com controle nas GPIOs EX4 e EX5 do expansor PCF8574
-}
-
-void loop() {
-  expander.motorRotationA(1, 8);  // Roda o motor 1 no sentido A a 8% da velocidade máxima
-  delay(8000);                    // Pausa o loop por 8 segundos
-
-  expander.motorRotationB(1, 50); // Roda o motor 1 no sentido B a 50% da velocidade máxima
-  delay(2000);                    // Pausa o loop por 2 segundos
-}
-```
-
----
+| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#classes-disponíveis) |
+| :------: |

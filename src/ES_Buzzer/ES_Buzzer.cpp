@@ -53,7 +53,7 @@ void ES_Buzzer::sound(int note, int duration) {
     }
 
     int adjustedFreq = note * (_pitch / 100.0);
-    adjustedFreq = constrain(adjustedFreq, 4, 3910);   // Contrains the frequency to a valid range. | Limita a frequência a uma faixa válida.
+    adjustedFreq = constrain(adjustedFreq, 4, 3910);   // Constrains the frequency to a valid range. | Limita a frequência a uma faixa válida.
 
     ledc_set_freq(LEDC_LOW_SPEED_MODE, LEDC_TIMER_0, static_cast<uint32_t>(adjustedFreq));
     ledc_set_duty(LEDC_LOW_SPEED_MODE, static_cast<ledc_channel_t>(_channel), map(_duty, 0, 100, 0, 255));

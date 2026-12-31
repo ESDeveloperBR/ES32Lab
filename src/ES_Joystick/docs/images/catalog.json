@@ -1,0 +1,97 @@
+{
+  "versao": 3,
+  "idioma": "pt-BR",
+  "projeto": "ES_Joystick",
+  "origem": "Imagens ilustrativas de controles compatíveis e simulações do painel universal.",
+  "direitos": "Crédito original e licença de publicação não informados.",
+  "imagens": [
+    {
+      "id": "mocute-032",
+      "nome": "MOCUTE-032",
+      "alt": "Mini MOCUTE-032 com alça, direcional, START e quatro botões de ação",
+      "transporte": "Bluetooth clássico",
+      "web": [
+        {
+          "uso": "miniatura",
+          "arquivo": "mocute-032-128.webp",
+          "largura": 81,
+          "altura": 128,
+          "bytes": 1350,
+          "qualidade": 57,
+          "sha256": "863aaedeb40179e8bf99c4545b53c10e3a0ae6021ab5e7b9cd8ae5ed62071740"
+        }
+      ]
+    },
+    {
+      "id": "tcqi",
+      "nome": "TCQI",
+      "alt": "Mini TCQI com quatro setas em anel, botão no centro e botão avulso",
+      "transporte": "Bluetooth de baixa energia (BLE)",
+      "web": [
+        {
+          "uso": "miniatura",
+          "arquivo": "tcqi-128.webp",
+          "largura": 100,
+          "altura": 128,
+          "bytes": 1714,
+          "qualidade": 57,
+          "sha256": "0a292a14fac41e4808065b88911c86bc452e72bf0b83f755554a48b7b7bae76b"
+        }
+      ]
+    },
+    {
+      "id": "ps4-compativel",
+      "nome": "Compatíveis com PS4",
+      "alt": "Controle no formato PS4 com dois analógicos, touchpad e quatro botões de símbolos",
+      "transporte": "Bluetooth clássico",
+      "web": [
+        {
+          "uso": "miniatura",
+          "arquivo": "ps4-compativel-128.webp",
+          "largura": 128,
+          "altura": 85,
+          "bytes": 1156,
+          "qualidade": 57,
+          "sha256": "ec820758963b6a161f8481d8bfacea540fcd6645bb5d3411bf17c86a88be2b1f"
+        }
+      ]
+    }
+  ],
+  "paineis": [
+    {
+      "perfil": "mocute-032",
+      "arquivo": "panel-mocute.webp",
+      "alt": "MOCUTE-032 em GAME com esquerda e X ativos. B1 x 1.",
+      "origem": "Simulação de UniversalPanel.h",
+      "largura": 160,
+      "altura": 128,
+      "bytes": 896,
+      "sha256": "1b23395b3f19af10b4701120659a75edc6591ab8ce2ddc9393af8dad5be7d05f"
+    },
+    {
+      "perfil": "ps4-compativel",
+      "arquivo": "panel-ps4.webp",
+      "alt": "PS4 com diagonal para cima e direita e X ativos. B1 x 2.",
+      "origem": "Simulação de UniversalPanel.h",
+      "largura": 160,
+      "altura": 128,
+      "bytes": 826,
+      "sha256": "1be7a15d5489881832b6b4c02ccb30dc3256a026140af269fce4e8f4a4801d90"
+    },
+    {
+      "perfil": "tcqi",
+      "arquivo": "panel-tcqi.webp",
+      "alt": "TCQI via BLE com ENTER ativo. B1 x 3.",
+      "origem": "Simulação de UniversalPanel.h",
+      "largura": 160,
+      "altura": 128,
+      "bytes": 830,
+      "sha256": "a8fe56ea9bd9823c3ebed3114e46e4db2a8a46687806eea45f3115ea1ca3b448"
+    }
+  ],
+  "totais_bytes": {
+    "miniaturas": 4220,
+    "paineis": 2552,
+    "web": 6772
+  }
+}

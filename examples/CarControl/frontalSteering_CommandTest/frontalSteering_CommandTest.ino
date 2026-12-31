@@ -1,19 +1,20 @@
 /**
  * @brief This example aims to demonstrate and test all steering commands in a vehicle with "FRONTAL" steering
  * mechanics using the "ES_CarControl" class.
- * | Este exemplo visa demonstrar e testar todos os comandos de direção em um veículo que apresenta uma mecânica de 
- * direção do tipo "FRONTAL", utilizando a classe "ES_CarControl". 
- * 
- * @warning Ensure that the ES32Lab library (https://github.com/ESDeveloperBR/ES32Lab) and its dependency 
- * TFT_eSPI_ES32Lab (https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab) are installed.
- * | Certifique-se de que a biblioteca ES32Lab (https://github.com/ESDeveloperBR/ES32Lab) e sua dependência 
- * TFT_eSPI_ES32Lab (https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab) estejam instaladas.
- * 
- * @note For more information on the 'ES_CarControl' class documentation, refer to: 
- * https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_CarControl#readme
- * | Nota: Para mais informações sobre a documentação da classe 'ES_CarControl', consulte: 
- * https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_CarControl#readme
- * 
+ * | Este exemplo visa demonstrar e testar todos os comandos de direção em um veículo que apresenta uma mecânica de
+ * direção do tipo "FRONTAL", utilizando a classe "ES_CarControl".
+ *
+ * @warning Install both libraries, even if you don't use the display.
+ * | Instale as duas bibliotecas, mesmo que não use o display.
+ *   - ES32Lab: https://github.com/ESDeveloperBR/ES32Lab
+ *   - TFT_eSPI_ES32Lab: https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab
+ *
+ * @see Official documentation: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_CarControl#readme
+ * | Documentação oficial: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_CarControl#readme
+ *
+ * @see Have any questions? Ask the ES32Lab AI assistant: https://ia.esdeveloper.com.br/
+ * | Ficou com alguma dúvida? Pergunte à inteligência artificial da ES32Lab: https://ia.esdeveloper.com.br/
+ *
  * @see Official board: https://www.esdeveloper.com.br
  * | Placa oficial disponível em: https://www.esdeveloper.com.br
  */
@@ -34,7 +35,7 @@ void setup() {
 
 // <<<<<<<<<<<<<<<<<<< LOOP >>>>>>>>>>>>>>>>>>>>>>>
 void loop() {
-  car.horn(); // Activates the horn. | Aciona a buzina.
+  car.horn(true); // Activates the horn. | Aciona a buzina.
   delay(3000);
 
   car.forward();  // Move the vehicle forward. | Move o veículo para frente.

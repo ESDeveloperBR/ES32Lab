@@ -1,38 +1,43 @@
 /**
-* @brief This example demonstrates how to use the `remove` method from the ES_File class to delete files, directories, or their contents.
-* The example highlights the flexibility of the `remove` method, including recursive deletion and its application to different file systems.
-* | Este exemplo demonstra como usar o método `remove` da classe ES_File para excluir arquivos, diretórios ou seus conteúdos.
-* O exemplo destaca a flexibilidade do método `remove`, incluindo exclusão recursiva e sua aplicação em diferentes sistemas de arquivos.
-*
-* @details The example initializes the file system (LittleFS in this case) using `fileManager.begin(LittleFS)`. 
-* It demonstrates the creation of files and directories, followed by various use cases of the `remove` method:
-* - Deleting a single file.
-* - Deleting all files in a directory without affecting subdirectories (non-recursive).
-* - Deleting all files in a directory and its subdirectories (recursive).
-* - Listing files before and after each operation to observe the results.
-* Additionally, the example shows how to delete all files in the root directory using `remove("/", true)`.
-* | O exemplo inicializa o sistema de arquivos (LittleFS neste caso) usando `fileManager.begin(LittleFS)`.
-* Ele demonstra a criação de arquivos e diretórios, seguido por vários casos de uso do método `remove`:
-* - Exclusão de um único arquivo.
-* - Exclusão de todos os arquivos em um diretório sem afetar subdiretórios (não-recursivo).
-* - Exclusão de todos os arquivos em um diretório e seus subdiretórios (recursivo).
-* - Listagem de arquivos antes e depois de cada operação para observar os resultados.
-* Além disso, o exemplo mostra como excluir todos os arquivos no diretório raiz usando `remove("/", true)`.
-*
-* @warning Ensure that the ES32Lab library (https://github.com/ESDeveloperBR/ES32Lab) is installed and properly configured.
-* | Certifique-se de que a biblioteca ES32Lab (https://github.com/ESDeveloperBR/ES32Lab) esteja instalada e configurada corretamente.
-* 
-* @note This example can be adapted to work with other file systems, such as LittleFS or SD, by changing the parameter 
-* in the `fileManager.begin()` method.
-* | Este exemplo pode ser adaptado para funcionar com outros sistemas de arquivos, como LittleFS ou SD, alterando o parâmetro 
-* no método `fileManager.begin()`.
-* 
-* @see Official documentation: https://github.com/ESDeveloperBR/ES32Lab/blob/main/src/ES_File/README.md
-* | Documentação oficial: https://github.com/ESDeveloperBR/ES32Lab/blob/main/src/ES_File/README.md
-* 
-* @see Official board: https://www.esdeveloper.com.br
-* | Placa oficial disponível em: https://www.esdeveloper.com.br
-*/
+ * @brief This example demonstrates how to use the `remove` method from the ES_File class to delete files, directories, or their contents.
+ * The example highlights the flexibility of the `remove` method, including recursive deletion and its application to different file systems.
+ * | Este exemplo demonstra como usar o método `remove` da classe ES_File para excluir arquivos, diretórios ou seus conteúdos.
+ * O exemplo destaca a flexibilidade do método `remove`, incluindo exclusão recursiva e sua aplicação em diferentes sistemas de arquivos.
+ *
+ * @details The example initializes the file system (LittleFS in this case) using `fileManager.begin(LittleFS)`.
+ * It demonstrates the creation of files and directories, followed by various use cases of the `remove` method:
+ * - Deleting a single file.
+ * - Deleting all files in a directory without affecting subdirectories (non-recursive).
+ * - Deleting all files in a directory and its subdirectories (recursive).
+ * - Listing files before and after each operation to observe the results.
+ * Additionally, the example shows how to delete all files in the root directory using `remove("/", true)`.
+ * | O exemplo inicializa o sistema de arquivos (LittleFS neste caso) usando `fileManager.begin(LittleFS)`.
+ * Ele demonstra a criação de arquivos e diretórios, seguido por vários casos de uso do método `remove`:
+ * - Exclusão de um único arquivo.
+ * - Exclusão de todos os arquivos em um diretório sem afetar subdiretórios (não-recursivo).
+ * - Exclusão de todos os arquivos em um diretório e seus subdiretórios (recursivo).
+ * - Listagem de arquivos antes e depois de cada operação para observar os resultados.
+ * Além disso, o exemplo mostra como excluir todos os arquivos no diretório raiz usando `remove("/", true)`.
+ *
+ * @note This example can be adapted to work with other file systems, such as LittleFS or SD, by changing the parameter
+ * in the `fileManager.begin()` method.
+ * | Este exemplo pode ser adaptado para funcionar com outros sistemas de arquivos, como LittleFS ou SD, alterando o parâmetro
+ * no método `fileManager.begin()`.
+ *
+ * @warning Install both libraries, even if you don't use the display.
+ * | Instale as duas bibliotecas, mesmo que não use o display.
+ *   - ES32Lab: https://github.com/ESDeveloperBR/ES32Lab
+ *   - TFT_eSPI_ES32Lab: https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab
+ *
+ * @see Official documentation: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_File#readme
+ * | Documentação oficial: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_File#readme
+ *
+ * @see Have any questions? Ask the ES32Lab AI assistant: https://ia.esdeveloper.com.br/
+ * | Ficou com alguma dúvida? Pergunte à inteligência artificial da ES32Lab: https://ia.esdeveloper.com.br/
+ *
+ * @see Official board: https://www.esdeveloper.com.br
+ * | Placa oficial disponível em: https://www.esdeveloper.com.br
+ */
 
 #include <Arduino.h>    // Library for Arduino core functions | Biblioteca para funções principais do Arduino
 #include <ES32Lab.h>    // Library used to facilitate the use of the ES32Lab board | Biblioteca usada para facilitar o uso da placa ES32Lab

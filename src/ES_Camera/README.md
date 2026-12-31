@@ -1,4 +1,4 @@
-| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#conjunto-de-classes-contidas-na-lib-es32lab) |
+| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#classes-disponíveis) |
 | :------: |
 
 
@@ -88,7 +88,7 @@ Além disso, a classe permite salvar imagens capturadas em sistemas de arquivos 
 17. [Captura de Frame no Formato JPEG](#captura-de-frame-no-formato-jpeg)
     - [`getFrameJpegBuffer(uint8_t** jpegBuf, size_t* jpegBufLen, framesize_t frameSize, int8_t jpegQuality)`](#getframejpegbufferuint8_t-jpegbuf-size_t-jpegbuflen-framesize_t-framesize-int8_t-jpegquality)
 18. [Salvamento de Frame no Formato JPEG](#salvamento-de-frame-no-formato-jpeg)
-    - [`saveFrameToJpegFile(fs::FS &fs, const char* filePath, framesize_t frameSize, int8_t jpegQuality)`](#saveframetojpegfilefsfs-const-char-filepath-framesize_t-framesize-int8_t-jpegquality)
+    - [`saveFrameToJpegFile(fs::FS &fs, const char* filePath, framesize_t frameSize, int8_t jpegQuality)`](#saveframetojpegfilefsfs-fs-const-char-filepath-framesize_t-framesize-int8_t-jpegquality)
 19. [Métodos de Streaming](#métodos-de-streaming)
     - [`handleStreamRequest(httpd_req_t *req)`](#handlestreamrequesthttpd_req_t-req)
     - [`createStreamEndpoint(const char* streamUri)`](#createstreamendpointconst-char-streamuri)
@@ -205,7 +205,7 @@ Serial.println("Câmera inicializada com sucesso!");
 ```
 
 ### Exemplo de Uso 2
-Os parâmetros podem ser preenchidos parcialmente, desde que sejam preenchidos da esquerda para a direita, ou seja, os parâmetros mais à direita, se não preenchidos, receberão o valor padrão pré-definido.
+Os parâmetros podem ser preenchidos parcialmente, desde que sejam preenchidos da esquerda para a direita, ou seja, os parâmetros mais à direita, se não preenchidos, receberão o valor padrão predefinido.
 ```cpp
 if (!camera.begin(FRAMESIZE_QVGA, 12)) {
     Serial.println("Falha ao inicializar a câmera!");
@@ -926,7 +926,7 @@ Captura um frame no formato nativo atual da câmera, armazenando os dados em um 
   - Retorna `false` caso contrário.
 
 - **Funcionamento**:
-  - O método captura o frame diretamente no formato configurado em `begin()` (ex: RGB565, GRAYSCALE ou JPEG).
+  - O método captura o frame diretamente no formato configurado em `begin()` (ex.: RGB565, GRAYSCALE ou JPEG).
   - Não realiza conversão de formato, garantindo máxima performance e menor uso de memória.
   - O buffer retornado deve ser utilizado imediatamente, pois pertence ao driver da câmera e será liberado após o uso.
 
@@ -948,7 +948,7 @@ uint8_t* buf = nullptr;
 size_t bufLen = 0;
 
 if (camera.getFrameBuffer(&buf, &bufLen)) {
-    // Processa ou exibe o buffer capturado (ex: display TFT)
+    // Processa ou exibe o buffer capturado (ex.: display TFT)
     Serial.printf("Frame capturado com sucesso! Tamanho: %zu bytesXn", bufLen);
     // Não é necessário liberar o buffer manualmente
 } else {
@@ -1311,5 +1311,5 @@ Esses exemplos demonstram as melhores práticas de inicialização, configuraç�
 
 ---
 
-| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#conjunto-de-classes-contidas-na-lib-es32lab) |
+| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#classes-disponíveis) |
 | :------: |

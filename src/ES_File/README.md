@@ -1,4 +1,4 @@
-| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#conjunto-de-classes-contidas-na-lib-es32lab) |
+| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#classes-disponíveis) |
 | :------: |
 
 
@@ -21,36 +21,36 @@ Além disso, a classe é otimizada para oferecer alto desempenho e flexibilidade
 
 ## Índice
 
-1. [Introdução](#introdução)
+1. [Introdução](#documentação-da-classe-es_file)
 2. [Construtor](#construtor)
 3. [Inicialização do Sistema de Arquivos](#inicialização-do-sistema-de-arquivos)
 4. [Alternativas ao Uso de `begin()`](#alternativas-ao-uso-de-begin)
 5. [Métodos da Classe](#métodos-da-classe)
-   - [Escrita em Arquivos](#escrita-em-arquivos)
+   - [Escrita em Arquivos](#métodos-de-escrita)
      - [`println()` - Escrita com nova linha](#println---escrita-com-nova-linha)
      - [`print()` - Escrita sem nova linha](#print---escrita-sem-nova-linha)
-   - [Leitura de Arquivos](#leitura-de-arquivos)
-     - [`readFile()`](#readfile)
-     - [`readLine()`](#readline)
-     - [`countLines()`](#countlines)
-   - [Listagem de Arquivos](#listagem-de-arquivos)
-   - [Verificação de Existência](#verificação-de-existência)
-     - [`exists()`](#exists)
-     - [`directoryExists()`](#directoryexists)
-   - [Remoção de Arquivos e Diretórios](#remoção-de-arquivos-e-diretórios)
-   - [Navegação entre Arquivos](#navegação-entre-arquivos)
+   - [Leitura de Arquivos](#métodos-de-leitura)
+     - [`readFile()`](#string-readfileconst-string-filename)
+     - [`readLine()`](#string-readlineconst-string-filename-size_t-linenumber)
+     - [`countLines()`](#size_t-countlinesconst-string-filename)
+   - [Listagem de Arquivos](#método-de-listagem-de-arquivos)
+   - [Verificação de Existência](#métodos-de-verificação-de-existência)
+     - [`exists()`](#bool-existsconst-string-path)
+     - [`directoryExists()`](#bool-directoryexistsconst-string-directory)
+   - [Remoção de Arquivos e Diretórios](#método-de-remoção-genérica-remove)
+   - [Navegação entre Arquivos](#métodos-de-navegação-entre-arquivos)
      - [`getFirstFileName()`](#getfirstfilename)
      - [`getLastFileName()`](#getlastfilename)
      - [`getNextFileName()`](#getnextfilename)
      - [`getPreviousFileName()`](#getpreviousfilename)
-   - [Criação de Diretórios](#criação-de-diretórios)
-   - [Movimentação e Renomeação](#movimentação-e-renomeação)
-   - [Cópia de Arquivos](#cópia-de-arquivos)
-   - [Informações sobre Espaço](#informações-sobre-espaço)
-     - [`getTotalSpace()`](#gettotalspace)
-     - [`getUsedSpace()`](#getusedspace)
-     - [`getAvailableSpace()`](#getavailablespace)
-     - [`getFileSize()`](#getfilesize)
+   - [Criação de Diretórios](#métodos-de-criação-de-diretórios)
+   - [Movimentação e Renomeação](#métodos-de-movimentação-ou-renomeação-de-arquivosdiretórios)
+   - [Cópia de Arquivos](#métodos-de-cópia-de-arquivos)
+   - [Informações sobre Espaço](#métodos-de-informações-sobre-espaço-no-sistema-de-arquivos)
+     - [`getTotalSpace()`](#size_t-gettotalspace)
+     - [`getUsedSpace()`](#size_t-getusedspaceconst-string-directory---bool-includesubdirs--true)
+     - [`getAvailableSpace()`](#size_t-getavailablespace)
+     - [`getFileSize()`](#size_t-getfilesizeconst-string-filename)
 6. [Exemplo: Operações Básicas com Arquivos](#exemplo-operações-básicas-com-arquivos)
 
 
@@ -72,7 +72,7 @@ Após a criação do objeto, o desenvolvedor poderá:
 * Associar um sistema de arquivos padrão (via `begin()`), ou
 * Informar explicitamente o sistema de arquivos em cada chamada de método (formas sobrecarregadas).
 
-Essa flexibilidade é especialmente útil em aplicações que envolvem múltiplos sistemas de arquivos (ex: `SD` e `LittleFS`) simultaneamente.
+Essa flexibilidade é especialmente útil em aplicações que envolvem múltiplos sistemas de arquivos (ex.: `SD` e `LittleFS`) simultaneamente.
 
 ---
 
@@ -149,6 +149,7 @@ Nesse caso, nenhuma associação padrão é feita, e o sistema de arquivos deve 
 
 
 
+<a id="métodos-da-classe"></a>
 ## Métodos de Escrita
 
 A classe `ES_File` oferece dois principais métodos para escrita de dados em arquivos:
@@ -179,7 +180,7 @@ A seguir, detalharemos cada uma das sobrecargas, com descrição precisa dos par
 
 Escreve uma string com quebra de linha no final.
 
-* `fileName`: Caminho do arquivo (ex: "/log.txt").
+* `fileName`: Caminho do arquivo (ex.: "/log.txt").
 * `content`: Texto a ser escrito.
 * `createNew`: Se `true`, o arquivo é recriado; se `false`, o conteúdo é adicionado ao final.
 
@@ -200,12 +201,12 @@ file.println("/log.txt", 42);
 Método responsável por escrever um número decimal no formato especificado, com uma quantidade definida de casas decimais, e adicionar uma nova linha ao final.
 
 Parâmetros:
-- `fileName`: O caminho do arquivo onde o número será escrito (ex: "/dados.txt").
+- `fileName`: O caminho do arquivo onde o número será escrito (ex.: "/dados.txt").
 - `content`: O número decimal que será escrito no arquivo.
 - `createNew`: Define se o arquivo será recriado (`true`) ou se o conteúdo será adicionado ao final (`false`).
 - `decimalPlaces`: A quantidade de casas decimais que o número deve ter ao ser formatado.
 
-Essa função é útil para garantir a formatação consistente de números decimais em saídas, especialmente em contextos onde a precisão é importante.
+Essa função é útil para garantir a formatação consistente de números decimais em saídas, especialmente em contextos em que a precisão é importante.
 
 ```cpp
 file.println("/log.txt", 3.14159, false, 4);  // 3.1416\n
@@ -301,7 +302,7 @@ file.print(LittleFS, "/data.txt", "Texto direto");
 ## Exemplos Combinados
 
 ```cpp
-file.println("/log.txt", "Inicio do sistema", true);
+file.println("/log.txt", "Início do sistema", true);
 file.println("/log.txt", millis());
 file.print("/log.txt", "Temperatura: ");
 file.println("/log.txt", 22.756, false, 1);  // Temperatura: 22.8
@@ -310,7 +311,7 @@ file.println("/log.txt", 22.756, false, 1);  // Temperatura: 22.8
 Esse conjunto produz:
 
 ```
-Inicio do sistema
+Início do sistema
 1234
 Temperatura: 22.8
 ```
@@ -421,7 +422,7 @@ size_t total = file.countLines(SD, "/log.txt");
 ## Considerações
 
 * O método `readFile()` é ideal para arquivos pequenos ou para recuperar configurações completas.
-* `readLine()` é útilem casos onde é necessário extrair uma linha específica (ex: leitura de registros).
+* `readLine()` é útil em casos em que é necessário extrair uma linha específica (ex.: leitura de registros).
 * `countLines()` pode ser usado para validar se o arquivo está completo ou para preparar uma navegação por linha.
 
 ---
@@ -446,7 +447,7 @@ A classe `ES_File` disponibiliza o método `listAllFiles()` para listar arquivos
 * Exibir ou ocultar tamanhos dos arquivos;
 * Incluir ou excluir subdiretórios;
 * Listar subdiretórios de forma recursiva;
-* Exibir estrutura com indentacão hierárquica.
+* Exibir estrutura com indentação hierárquica.
 
 ---
 
@@ -458,11 +459,11 @@ Lista todos os arquivos presentes no diretório especificado, organizados em ord
 
 ### Parâmetros
 
-* `directory`: Caminho do diretório a ser listado (ex: "/", "/data").
+* `directory`: Caminho do diretório a ser listado (ex.: "/", "/data").
 * `showFileSize` (padrão `false`): Mostra o tamanho de cada arquivo, em bytes.
 * `showSubDir` (padrão `true`): Inclui os subdiretórios encontrados.
 * `openSubDir` (padrão `true`): Lista o conteúdo dos subdiretórios recursivamente.
-* `indentation` (padrão `false`): Apresenta a estrutura com indentacção para simular hierarquia.
+* `indentation` (padrão `false`): Apresenta a estrutura com indentação para simular hierarquia.
 
 ### Retorno
 
@@ -481,7 +482,7 @@ Serial.println(lista);
 String lista = file.listAllFiles("/data", true);
 ```
 
-### Exemplo com indentacção e recursividade
+### Exemplo com indentação e recursividade
 
 ```cpp
 String lista = file.listAllFiles("/", true, true, true, true);
@@ -496,7 +497,7 @@ Serial.println(lista);
 
 ### Descrição
 
-Versão alternativa que permite especificar explicitamente o sistema de arquivos a ser utilizado (ex: `SD`, `LittleFS`, `SPIFFS`).  
+Versão alternativa que permite especificar explicitamente o sistema de arquivos a ser utilizado (ex.: `SD`, `LittleFS`, `SPIFFS`).  
 
 ### Exemplo com SD
 
@@ -505,7 +506,7 @@ String lista = file.listAllFiles(SD, "/logs", true, true, true, false);
 Serial.println(lista);
 ```
 
-### Exemplo com LittleFS e indentacção
+### Exemplo com LittleFS e indentação
 
 ```cpp
 String lista = file.listAllFiles(LittleFS, "/config", true, true, true, true);
@@ -514,7 +515,7 @@ Serial.println(lista);
 
 ---
 
-## Saída esperada (exemplo com indentacção)
+## Saída esperada (exemplo com indentação)
 
 ```
 /config/
@@ -528,7 +529,7 @@ readme.md  129
 Neste exemplo:
 
 * O diretório `/config` contém um arquivo e um subdiretório.
-* A indentacção diferencia a profundidade dos itens.
+* A indentação diferencia a profundidade dos itens.
 
 ---
 
@@ -571,7 +572,7 @@ Verifica se um arquivo **ou** diretório existe no sistema de arquivos padrão.
 
 ### Parâmetros
 
-* `path`: Caminho completo do arquivo ou pasta (ex: "/data.txt", "/config/").
+* `path`: Caminho completo do arquivo ou pasta (ex.: "/data.txt", "/config/").
 
 ### Retorno
 
@@ -608,7 +609,7 @@ Verifica se um caminho representa um diretório válido no sistema de arquivos p
 
 ### Parâmetros
 
-* `directory`: Caminho do diretório (ex: "/data").
+* `directory`: Caminho do diretório (ex.: "/data").
 
 ### Retorno
 
@@ -669,7 +670,7 @@ A classe `ES_File` oferece um método poderoso e versátil chamado `remove()`, q
 
 O comportamento depende de dois fatores:
 
-1. O tipo do sistema de arquivos (ex: SPIFFS não suporta diretórios);
+1. O tipo do sistema de arquivos (ex.: SPIFFS não suporta diretórios);
 2. O valor do parâmetro `recursive`.
 
 ---
@@ -806,7 +807,7 @@ Este método retorna o nome do **primeiro arquivo** encontrado no diretório esp
 
 ### **Parâmetros**
 - `directory`: Caminho do diretório a ser pesquisado. Se omitido, considera a raiz (`"/"`).
-- `fs` (versão sobrecarregada): Sistema de arquivos a ser utilizado (ex: `LittleFS`, `SPIFFS`, `SD`).
+- `fs` (versão sobrecarregada): Sistema de arquivos a ser utilizado (ex.: `LittleFS`, `SPIFFS`, `SD`).
 
 ### **Retorno**
 - Uma `String` contendo o nome do primeiro arquivo.
@@ -918,7 +919,7 @@ Este método retorna o nome do **arquivo anterior**, com base na posição atual
 
 ### **Funcionamento**
 - Quando chamado com um diretório, a navegação considera a posição atual no ciclo de navegação sequencial.
-- Quando chamado com o caminho de um arquivo (ex: `"/dir/file02.txt"`), o método retorna o arquivo que o precede alfabeticamente no mesmo diretório. O resultado é **sempre o mesmo** para a mesma entrada.
+- Quando chamado com o caminho de um arquivo (ex.: `"/dir/file02.txt"`), o método retorna o arquivo que o precede alfabeticamente no mesmo diretório. O resultado é **sempre o mesmo** para a mesma entrada.
 - A navegação é **cíclica**: ao alcançar o primeiro arquivo, o anterior será o último.
 
 #### **Exemplo**
@@ -945,7 +946,7 @@ String anterior2 = file.getPreviousFileName("/dir/file02.txt");
 
 Ambos os comandos sempre retornarão o **mesmo resultado**, pois o parâmetro define explicitamente a referência.
 
-Essa forma de uso é ideal para interfaces baseadas em seleção fixa (ex: listas de mídia, seletores).
+Essa forma de uso é ideal para interfaces baseadas em seleção fixa (ex.: listas de mídia, seletores).
 
 ---
 
@@ -1374,5 +1375,5 @@ void loop() {
 
 ---
 
-| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#conjunto-de-classes-contidas-na-lib-es32lab) |
+| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#classes-disponíveis) |
 | :------: |

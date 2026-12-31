@@ -1,32 +1,37 @@
 /**
-* @brief This example demonstrates how to use the `copy` method from the ES_File class to copy files between two different file systems.
-* The example uses SD as the source file system and LittleFS as the destination, but it can be adapted to work with other file systems such as SPIFFS.
-* | Este exemplo demonstra como usar o método `copy` da classe ES_File para copiar arquivos entre dois sistemas de arquivos diferentes.
-* O exemplo utiliza o SD como sistema de arquivos de origem e o LittleFS como destino, mas pode ser adaptado para funcionar com outros sistemas de arquivos, como SPIFFS.
-*
-* @details The example initializes the file system (SD in this case) using `fileManager.begin(SD)`, ensuring that the SD card is inserted in the slot; otherwise, the program will not proceed.
-* It demonstrates the use of the `println` method to create and write to a file, with optional return value analysis. 
-* Afterward, the `copy` method is used to copy the file from SD to LittleFS. The results of each operation are analyzed with pauses between steps to allow for observation.
-* Additionally, the example highlights the flexibility of the ES_File class, showing that methods can operate on file systems other than the one initialized in `begin`.
-* | O exemplo inicializa o sistema de arquivos (SD neste caso) usando `fileManager.begin(SD)`, garantindo que o cartão SD esteja inserido no slot; caso contrário, o programa não prosseguirá.
-* Ele demonstra o uso do método `println` para criar e escrever em um arquivo, com análise opcional do valor de retorno.
-* Em seguida, o método `copy` é usado para copiar o arquivo do SD para o LittleFS. Os resultados de cada operação são analisados com pausas entre as etapas para permitir a observação.
-* Além disso, o exemplo destaca a flexibilidade da classe ES_File, mostrando que os métodos podem operar em sistemas de arquivos diferentes do inicializado no `begin`.
-*
-* @warning Ensure that the ES32Lab library (https://github.com/ESDeveloperBR/ES32Lab) is installed and properly configured.
-* | Certifique-se de que a biblioteca ES32Lab (https://github.com/ESDeveloperBR/ES32Lab) esteja instalada e configurada corretamente.
-* 
-* @note This example can be adapted to work with other file systems, such as LittleFS or SD, by changing the parameter 
-* in the `fileManager.begin()` method.
-* | Este exemplo pode ser adaptado para funcionar com outros sistemas de arquivos, como LittleFS ou SD, alterando o parâmetro 
-* no método `fileManager.begin()`.
-* 
-* @see Official documentation: https://github.com/ESDeveloperBR/ES32Lab/blob/main/src/ES_File/README.md
-* | Documentação oficial: https://github.com/ESDeveloperBR/ES32Lab/blob/main/src/ES_File/README.md
-* 
-* @see Official board: https://www.esdeveloper.com.br
-* | Placa oficial disponível em: https://www.esdeveloper.com.br
-*/
+ * @brief This example demonstrates how to use the `copy` method from the ES_File class to copy files between two different file systems.
+ * The example uses SD as the source file system and LittleFS as the destination, but it can be adapted to work with other file systems such as SPIFFS.
+ * | Este exemplo demonstra como usar o método `copy` da classe ES_File para copiar arquivos entre dois sistemas de arquivos diferentes.
+ * O exemplo utiliza o SD como sistema de arquivos de origem e o LittleFS como destino, mas pode ser adaptado para funcionar com outros sistemas de arquivos, como SPIFFS.
+ *
+ * @details The example initializes the file system (SD in this case) using `fileManager.begin(SD)`, ensuring that the SD card is inserted in the slot; otherwise, the program will not proceed.
+ * It demonstrates the use of the `println` method to create and write to a file, with optional return value analysis.
+ * Afterward, the `copy` method is used to copy the file from SD to LittleFS. The results of each operation are analyzed with pauses between steps to allow for observation.
+ * Additionally, the example highlights the flexibility of the ES_File class, showing that methods can operate on file systems other than the one initialized in `begin`.
+ * | O exemplo inicializa o sistema de arquivos (SD neste caso) usando `fileManager.begin(SD)`, garantindo que o cartão SD esteja inserido no slot; caso contrário, o programa não prosseguirá.
+ * Ele demonstra o uso do método `println` para criar e escrever em um arquivo, com análise opcional do valor de retorno.
+ * Em seguida, o método `copy` é usado para copiar o arquivo do SD para o LittleFS. Os resultados de cada operação são analisados com pausas entre as etapas para permitir a observação.
+ * Além disso, o exemplo destaca a flexibilidade da classe ES_File, mostrando que os métodos podem operar em sistemas de arquivos diferentes do inicializado no `begin`.
+ *
+ * @note This example can be adapted to work with other file systems, such as LittleFS or SD, by changing the parameter
+ * in the `fileManager.begin()` method.
+ * | Este exemplo pode ser adaptado para funcionar com outros sistemas de arquivos, como LittleFS ou SD, alterando o parâmetro
+ * no método `fileManager.begin()`.
+ *
+ * @warning Install both libraries, even if you don't use the display.
+ * | Instale as duas bibliotecas, mesmo que não use o display.
+ *   - ES32Lab: https://github.com/ESDeveloperBR/ES32Lab
+ *   - TFT_eSPI_ES32Lab: https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab
+ *
+ * @see Official documentation: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_File#readme
+ * | Documentação oficial: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_File#readme
+ *
+ * @see Have any questions? Ask the ES32Lab AI assistant: https://ia.esdeveloper.com.br/
+ * | Ficou com alguma dúvida? Pergunte à inteligência artificial da ES32Lab: https://ia.esdeveloper.com.br/
+ *
+ * @see Official board: https://www.esdeveloper.com.br
+ * | Placa oficial disponível em: https://www.esdeveloper.com.br
+ */
 
 #include <Arduino.h>    // Library for Arduino core functions | Biblioteca para funções principais do Arduino
 #include <ES32Lab.h>    // Library used to facilitate the use of the ES32Lab board | Biblioteca usada para facilitar o uso da placa ES32Lab

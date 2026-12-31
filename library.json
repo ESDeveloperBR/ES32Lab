@@ -1,7 +1,7 @@
 {
     "name": "ES32Lab",
-    "keywords": "es32lab, ESDeveloperBR, ESDeveloper, Eder Santini, ESP32, display, SD, SPIFFS, file, LDR, i2c 8574, H bridge, keyboard, PCF8574",
-    "description": "Library provided by ES Developer to facilitate the development of programs that utilize the ES32Lab board. Attention: This library depends on the TFT_eSPI_ES32Lab library.",
+    "keywords": "es32lab, ESDeveloperBR, ESDeveloper, Eder Santini, ESP32, display, SD, SPIFFS, file, LDR, i2c 8574, H bridge, keyboard, PCF8574, joystick, Bluetooth, MOCUTE-032, TCQI, PS4",
+    "description": "ES32Lab board support for Arduino and ESP32, including the PCF8574 expander and ES_Joystick for Bluetooth controllers.",
     "repository": {
         "type": "git",
         "url": "https://github.com/ESDeveloperBR/ES32Lab"
@@ -11,8 +11,16 @@
         "url": "https://github.com/ESDeveloperBR/ES32Lab",
         "maintainer": true
     },
-    "version": "0.15.4",
+    "version": "0.16.0",
     "license": "MIT",
     "frameworks": "arduino",
-    "platforms": "espressif32"    
+    "platforms": "espressif32",
+    "dependencies": {
+        "esdeveloperbr/TFT_eSPI_ES32Lab": ">=2.4.80"
+    },
+    "headers": [
+        "ES32Lab.h",
+        "ES_Joystick.h",
+        "UniversalPanel.h"
+    ]
 }

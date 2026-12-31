@@ -142,7 +142,7 @@ public:
      * | Inicializa o sistema de arquivos.
      * @param fs File system to use. | Sistema de arquivos a ser usado.
      * @return True if initialization was successful, false otherwise. | Verdadeiro se a inicialização foi bem-sucedida, falso caso contrário.
-     * @note This method is optional and has the advantage of setting File Sytem only once.| Esse método é opcional e tem a vantagem de definir o sistema de arquivos apenas uma vez.
+     * @note This method is optional and has the advantage of setting the file system only once. | Esse método é opcional e tem a vantagem de definir o sistema de arquivos apenas uma vez.
      */
     bool begin(fs::FS& fs);
 

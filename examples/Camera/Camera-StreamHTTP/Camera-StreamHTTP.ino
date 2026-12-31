@@ -29,10 +29,6 @@
  * supports capturing frames in JPEG format, saving images to SPIFFS or SD, and advanced HTTP
  * streaming management.
  *
- * For more information about the methods used in this example and all other features of the
- * ES_Camera class, refer to the official documentation:
- * https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_Camera#readme
- *
  * | Este exemplo demonstra como transmitir vídeo em tempo real de um módulo de câmera baseado
  * em ESP32 pela rede Wi-Fi local utilizando a classe ES_Camera da biblioteca ES32Lab, aproveitando
  * o conector integrado para câmera e os recursos robustos da placa ES32Lab.
@@ -59,15 +55,16 @@
  * correção de lente. A classe também permite capturar frames em JPEG, salvar imagens no SPIFFS ou SD e
  * gerenciar streaming HTTP avançado.
  *
- * Para mais informações sobre os métodos utilizados neste exemplo e todos os recursos da classe ES_Camera,
- * consulte a documentação oficial:
- * https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_Camera#readme
- *
- * @warning Ensure that the ES32Lab library (https://github.com/ESDeveloperBR/ES32Lab) is installed and properly configured.
- * | Certifique-se de que a biblioteca ES32Lab (https://github.com/ESDeveloperBR/ES32Lab) esteja instalada e configurada corretamente.
+ * @warning Install both libraries, even if you don't use the display.
+ * | Instale as duas bibliotecas, mesmo que não use o display.
+ *   - ES32Lab: https://github.com/ESDeveloperBR/ES32Lab
+ *   - TFT_eSPI_ES32Lab: https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab
  *
  * @see Official documentation: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_Camera#readme
  * | Documentação oficial: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_Camera#readme
+ *
+ * @see Have any questions? Ask the ES32Lab AI assistant: https://ia.esdeveloper.com.br/
+ * | Ficou com alguma dúvida? Pergunte à inteligência artificial da ES32Lab: https://ia.esdeveloper.com.br/
  *
  * @see Official board: https://www.esdeveloper.com.br
  * | Placa oficial disponível em: https://www.esdeveloper.com.br

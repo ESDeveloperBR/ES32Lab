@@ -1,30 +1,35 @@
 /**
-* @brief This example demonstrates the usage of the `listAllFiles` method from the ES_File class to list files and directories.
-* It showcases various configurations, such as displaying file sizes, including subdirectories, and enabling recursive listing with indentation.
-* | Este exemplo demonstra o uso do método `listAllFiles` da classe ES_File para listar arquivos e diretórios.
-* Ele apresenta várias configurações, como exibir tamanhos de arquivos, incluir subdiretórios e habilitar listagem recursiva com indentação.
-*
-* @details The example initializes the file system (SD in this case), creates a directory structure with files, 
-* and then lists the files and directories using the `listAllFiles` method. Different configurations are demonstrated, 
-* such as showing file sizes, including/excluding subdirectories, and enabling/disabling recursive listing.
-* | O exemplo inicializa o sistema de arquivos (SD neste caso), cria uma estrutura de diretórios com arquivos 
-* e, em seguida, lista os arquivos e diretórios usando o método `listAllFiles`. São demonstradas diferentes configurações, 
-* como exibir tamanhos de arquivos, incluir/excluir subdiretórios e habilitar/desabilitar listagem recursiva.
-*
-* @warning Ensure that the ES32Lab library (https://github.com/ESDeveloperBR/ES32Lab) is installed and properly configured.
-* | Certifique-se de que a biblioteca ES32Lab (https://github.com/ESDeveloperBR/ES32Lab) esteja instalada e configurada corretamente.
-* 
-* @note This example can be adapted to work with other file systems, such as LittleFS or SD, by changing the parameter 
-* in the `fileManager.begin()` method.
-* | Este exemplo pode ser adaptado para funcionar com outros sistemas de arquivos, como LittleFS ou SD, alterando o parâmetro 
-* no método `fileManager.begin()`.
-* 
-* @see Official documentation: https://github.com/ESDeveloperBR/ES32Lab/blob/main/src/ES_File/README.md
-* | Documentação oficial: https://github.com/ESDeveloperBR/ES32Lab/blob/main/src/ES_File/README.md
-* 
-* @see Official board: https://www.esdeveloper.com.br
-* | Placa oficial disponível em: https://www.esdeveloper.com.br
-*/
+ * @brief This example demonstrates the usage of the `listAllFiles` method from the ES_File class to list files and directories.
+ * It showcases various configurations, such as displaying file sizes, including subdirectories, and enabling recursive listing with indentation.
+ * | Este exemplo demonstra o uso do método `listAllFiles` da classe ES_File para listar arquivos e diretórios.
+ * Ele apresenta várias configurações, como exibir tamanhos de arquivos, incluir subdiretórios e habilitar listagem recursiva com indentação.
+ *
+ * @details The example initializes the file system (SD in this case), creates a directory structure with files,
+ * and then lists the files and directories using the `listAllFiles` method. Different configurations are demonstrated,
+ * such as showing file sizes, including/excluding subdirectories, and enabling/disabling recursive listing.
+ * | O exemplo inicializa o sistema de arquivos (SD neste caso), cria uma estrutura de diretórios com arquivos
+ * e, em seguida, lista os arquivos e diretórios usando o método `listAllFiles`. São demonstradas diferentes configurações,
+ * como exibir tamanhos de arquivos, incluir/excluir subdiretórios e habilitar/desabilitar listagem recursiva.
+ *
+ * @note This example can be adapted to work with other file systems, such as LittleFS or SD, by changing the parameter
+ * in the `fileManager.begin()` method.
+ * | Este exemplo pode ser adaptado para funcionar com outros sistemas de arquivos, como LittleFS ou SD, alterando o parâmetro
+ * no método `fileManager.begin()`.
+ *
+ * @warning Install both libraries, even if you don't use the display.
+ * | Instale as duas bibliotecas, mesmo que não use o display.
+ *   - ES32Lab: https://github.com/ESDeveloperBR/ES32Lab
+ *   - TFT_eSPI_ES32Lab: https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab
+ *
+ * @see Official documentation: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_File#readme
+ * | Documentação oficial: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_File#readme
+ *
+ * @see Have any questions? Ask the ES32Lab AI assistant: https://ia.esdeveloper.com.br/
+ * | Ficou com alguma dúvida? Pergunte à inteligência artificial da ES32Lab: https://ia.esdeveloper.com.br/
+ *
+ * @see Official board: https://www.esdeveloper.com.br
+ * | Placa oficial disponível em: https://www.esdeveloper.com.br
+ */
 
 #include <Arduino.h>    // Library for Arduino core functions | Biblioteca para funções principais do Arduino
 #include <ES32Lab.h>    // Library used to facilitate the use of the ES32Lab board | Biblioteca usada para facilitar o uso da placa ES32Lab

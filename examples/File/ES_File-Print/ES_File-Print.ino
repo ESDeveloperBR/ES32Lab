@@ -1,26 +1,31 @@
 /**
-* @brief This example demonstrates basic file operations using the ES_File class, including creating, writing, appending, 
-* and reading files in a file system. The example initializes the file system (LittleFS in this case), writes multiple lines 
-* of text to a file, checks if the file exists, retrieves its size, and reads its content to display on the Serial Monitor.
-* | Este exemplo demonstra operações básicas de arquivos usando a classe ES_File, incluindo criação, escrita, anexação e 
-* leitura de arquivos em um sistema de arquivos. O exemplo inicializa o sistema de arquivos (LittleFS neste caso), escreve 
-* várias linhas de texto em um arquivo, verifica se o arquivo existe, obtém seu tamanho e lê seu conteúdo para exibir no 
-* Monitor Serial.
-*
-* @warning Ensure that the ES32Lab library (https://github.com/ESDeveloperBR/ES32Lab) is installed and properly configured.
-* | Certifique-se de que a biblioteca ES32Lab (https://github.com/ESDeveloperBR/ES32Lab) esteja instalada e configurada corretamente.
-* 
-* @note This example can be adapted to work with other file systems, such as LittleFS or SD, by changing the parameter 
-* in the `fileManager.begin()` method.
-* | Este exemplo pode ser adaptado para funcionar com outros sistemas de arquivos, como LittleFS ou SD, alterando o parâmetro 
-* no método `fileManager.begin()`.
-* 
-* @see Official documentation: https://github.com/ESDeveloperBR/ES32Lab/blob/main/src/ES_File/README.md
-* | Documentação oficial: https://github.com/ESDeveloperBR/ES32Lab/blob/main/src/ES_File/README.md
-* 
-* @see Official board: https://www.esdeveloper.com.br
-* | Placa oficial disponível em: https://www.esdeveloper.com.br
-*/
+ * @brief This example demonstrates basic file operations using the ES_File class, including creating, writing, appending,
+ * and reading files in a file system. The example initializes the file system (LittleFS in this case), writes multiple lines
+ * of text to a file, checks if the file exists, retrieves its size, and reads its content to display on the Serial Monitor.
+ * | Este exemplo demonstra operações básicas de arquivos usando a classe ES_File, incluindo criação, escrita, anexação e
+ * leitura de arquivos em um sistema de arquivos. O exemplo inicializa o sistema de arquivos (LittleFS neste caso), escreve
+ * várias linhas de texto em um arquivo, verifica se o arquivo existe, obtém seu tamanho e lê seu conteúdo para exibir no
+ * Monitor Serial.
+ *
+ * @note This example can be adapted to work with other file systems, such as LittleFS or SD, by changing the parameter
+ * in the `fileManager.begin()` method.
+ * | Este exemplo pode ser adaptado para funcionar com outros sistemas de arquivos, como LittleFS ou SD, alterando o parâmetro
+ * no método `fileManager.begin()`.
+ *
+ * @warning Install both libraries, even if you don't use the display.
+ * | Instale as duas bibliotecas, mesmo que não use o display.
+ *   - ES32Lab: https://github.com/ESDeveloperBR/ES32Lab
+ *   - TFT_eSPI_ES32Lab: https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab
+ *
+ * @see Official documentation: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_File#readme
+ * | Documentação oficial: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_File#readme
+ *
+ * @see Have any questions? Ask the ES32Lab AI assistant: https://ia.esdeveloper.com.br/
+ * | Ficou com alguma dúvida? Pergunte à inteligência artificial da ES32Lab: https://ia.esdeveloper.com.br/
+ *
+ * @see Official board: https://www.esdeveloper.com.br
+ * | Placa oficial disponível em: https://www.esdeveloper.com.br
+ */
 
 #include <Arduino.h>    // Library for Arduino core functions | Biblioteca para funções principais do Arduino
 #include <ES32Lab.h>    // Library used to facilitate the use of the ES32Lab board | Biblioteca usada para facilitar o uso da placa ES32Lab
@@ -58,7 +63,7 @@ void setup() {
     fileManager.println("/file01.txt", 1.5); // Appends the float 1.5 to the existing file (createNew = false). | Anexa o float 1.5 ao arquivo existente (createNew = false).
     fileManager.println("/file01.txt", 1.12345, false, 5); // Appends the float 1.12345 to the existing file (createNew = false) with 5 decimal places. | Anexa o float 1.12345 ao arquivo existente (createNew = false) com 5 casas decimais.
     fileManager.println("/file01.txt", 1.12345, false, 3); // Appends the float 1.12345 to the existing file (createNew = false) with 3 decimal places. | Anexa o float 1.12345 ao arquivo existente (createNew = false) com 3 casas decimais.
-    fileManager.println("/file01.txt", 1.12345); // Appends the float 1.12345 to the existing file (createNew = false) with 2 decimal places (defalt). | Anexa o float 1.12345 ao arquivo existente (createNew = false) com 2 casas decimais (valor padrão).
+    fileManager.println("/file01.txt", 1.12345); // Appends the float 1.12345 to the existing file (createNew = false) with 2 decimal places (default). | Anexa o float 1.12345 ao arquivo existente (createNew = false) com 2 casas decimais (valor padrão).
 
     // print(fileName, content, createNew, decimalPlaces);
     // Writes text to a file without a newline character.

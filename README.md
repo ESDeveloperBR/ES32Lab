@@ -16,7 +16,7 @@ A proposta é simples: a placa já reúne diversos circuitos prontos para uso, c
 
 > **Assistente IA da ES32Lab:**  
 > Também está disponível um assistente de IA próprio para auxiliar usuários da ES32Lab com dúvidas, exemplos e desenvolvimento de projetos:  
-> [Assistente IA ES32Lab](https://chatgpt.com/g/g-uwhCVM9MJ-es32lab)
+> [Assistente IA ES32Lab](https://ia.esdeveloper.com.br/)
 
 ---
 
@@ -34,9 +34,11 @@ A proposta é simples: a placa já reúne diversos circuitos prontos para uso, c
 10. [Constantes de GPIO](#constantes-de-gpio)
 11. [Primeiro Exemplo](#primeiro-exemplo)
 12. [Classes Disponíveis](#classes-disponíveis)
-13. [Exemplos Prontos](#exemplos-prontos)
-14. [Links Úteis](#links-úteis)
-15. [Licença](#licença)
+13. [PWM e servos no PCF8574](#pwm-e-servos-no-pcf8574)
+14. [Controles Bluetooth](#controles-bluetooth)
+15. [Exemplos Prontos](#exemplos-prontos)
+16. [Links Úteis](#links-úteis)
+17. [Licença](LICENSE)
 
 ---
 
@@ -168,6 +170,12 @@ Serial.println(ES32LAB_VERSION);
 ---
 
 ## Instalação
+
+A partir da versão **0.16.0**, a ES32Lab inclui a classe [ES_Joystick](src/ES_Joystick/README.md) para o ESP32 original. Se você usava a biblioteca separada, mantenha apenas a implementação da ES32Lab no caminho de compilação. Seus programas podem continuar incluindo `ES_Joystick.h` e `UniversalPanel.h`.
+
+Se recebeu a biblioteca em ZIP, na Arduino IDE escolha **Sketch → Incluir Biblioteca → Adicionar biblioteca .ZIP** e selecione o arquivo da ES32Lab. No PlatformIO, extraia a pasta `ES32Lab` dentro de `lib/` do projeto e mantenha `TFT_eSPI_ES32Lab` em `lib_deps`. Se usar uma cópia local, retire as referências a outras versões da ES32Lab e à biblioteca separada do joystick em `lib_deps`.
+
+> **ES_PCF8574 0.9.2.** Para usar os [métodos desta versão](#pwm-e-servos-no-pcf8574), confira a pasta da ES32Lab selecionada pelo compilador. No PlatformIO, você pode colocar a biblioteca em `lib/ES32Lab` e manter a dependência TFT em `lib_deps`. Evite incluir duas cópias da ES32Lab no mesmo projeto.
 
 ### Arduino IDE
 
@@ -425,12 +433,67 @@ A biblioteca ES32Lab possui classes específicas para facilitar o uso dos circui
 | `ES_CarControl` | Controle de robôs/carrinhos com dois motores DC. | [README](src/ES_CarControl/README.md) |
 | `ES_CarLineFollower` | Controle didático de robô seguidor de linha. | [README](src/ES_CarLineFollower/README.md) |
 | `ES_File` | Apoio para manipulação e navegação de arquivos. | [README](src/ES_File/README.md) |
-| `ES_PCF8574` | Expansão de GPIOs via I2C usando PCF8574. | [README](src/ES_PCF8574/README.md) |
+| `ES_Joystick` | Conexão Bluetooth, leitura de controles e gerenciamento de pareamentos. | [Referência da classe](src/ES_Joystick/README.md) |
+| `ES_PCF8574` | Oito portas I²C, botões, PWM, servos e ponte H. | [Referência da classe](src/ES_PCF8574/README.md) |
 | `ES_VL53L0X` | Leitura de distância em milímetros com sensor ToF VL53L0X via I2C. | [README](src/ES_VL53L0X/README.md) |
 | `ES_TFT` | Controle do display TFT e renderização de imagens. | [README](src/ES_TFT/README.md) |
 | `ES_TimeInterval` | Controle de intervalos de tempo sem bloquear o programa. | [README](src/ES_TimeInterval/README.md) |
 
 Cada classe possui documentação própria com exemplos, parâmetros e observações de uso.
+
+---
+
+## PWM e servos no PCF8574
+
+Com a classe [ES_PCF8574](src/ES_PCF8574/README.md), um único expansor pode controlar saídas digitais, motores e servomotores em portas diferentes.
+
+| Quero fazer | Por onde começar |
+|---|---|
+| Controlar uma saída ou um grupo | [`pwmWrite()` e `pwmWriteMask()`](src/ES_PCF8574/README.md#simulação-de-pwm) |
+| Calcular a frequência para um duty | [`pwmEffectiveFrequency()`](src/ES_PCF8574/README.md#pwmeffectivefrequencyuint8_t-dutycycle-uint16_t-frequency) |
+| Escolher um modelo de servo, inclusive MG996R | [Perfis disponíveis](src/ES_PCF8574/README.md#perfis-disponíveis) |
+| Definir posição, sentido ou velocidade | [Controle de servomotores](src/ES_PCF8574/README.md#controle-de-servomotores) |
+| Controlar os motores da ponte H | [Controle de motores](src/ES_PCF8574/README.md#controle-de-motores) |
+
+O exemplo `i2C_Servo` utiliza um servo posicional em EX2 e um servo de giro contínuo em EX3. Os dois sinais usam 50 Hz. As portas EX4 a EX7 podem ser reservadas para a ponte H.
+
+---
+
+## Controles Bluetooth
+
+Com a classe [ES_Joystick](src/ES_Joystick/README.md), o mesmo programa pode ler setas e botões de um MOCUTE-032, de um TCQI ou de um controle compatível com PS4. Use a ES32Lab com o **ESP32 original**. Consulte o [guia de pareamento](src/ES_Joystick/docs/README.md) para conectar seu modelo.
+
+Para receber um aviso a cada toque em B1, abra o Monitor Serial a 115200 bit/s e use o exemplo abaixo. O botão corresponde a X no MOCUTE-032 e no PS4 e à ação Enter no TCQI.
+
+```cpp
+#include <ES32Lab.h>
+
+ES_Joystick controle;
+
+void setup() {
+    Serial.begin(115200);
+    if (!controle.begin()) {
+        Serial.println("Falha ao iniciar o Bluetooth");
+    }
+}
+
+void loop() {
+    // Mantenha a busca e a leitura do controle ativas.
+    controle.update();
+    if (controle.connected() && controle.justPressed(ES_Joystick::BUTTON1)) {
+        Serial.println("B1");
+    }
+}
+```
+
+| Objetivo | Exemplo |
+| --- | --- |
+| Ler os primeiros comandos | [Joystick-SerialMonitor](examples/Joystick/Joystick-SerialMonitor/Joystick-SerialMonitor.ino) |
+| Ver setas e botões no display | [Joystick-UniversalPanel](examples/Joystick/Joystick-UniversalPanel/Joystick-UniversalPanel.ino) |
+| Ver a [carga estimada do PS4](src/ES_Joystick/README.md#batterylevel) e o [estado da recarga](src/ES_Joystick/README.md#battery) | [Joystick-Diagnostics](examples/Joystick/Joystick-Diagnostics/README.md) |
+| Consultar e gerenciar os controles cadastrados | [Joystick-PairingManager](examples/Joystick/Joystick-PairingManager/Joystick-PairingManager.ino) |
+
+Os [13 exemplos da classe](examples/Joystick/README.md) ficam em **Arquivo → Exemplos → ES32Lab → Joystick**. Para desenhar o [painel opcional](src/ES_Joystick/dashboards/README.md), inclua também `UniversalPanel.h`. Os demais programas podem usar apenas `ES32Lab.h`.
 
 ---
 
@@ -442,16 +505,19 @@ A biblioteca ES32Lab acompanha diversos exemplos prontos para uso, organizados p
 | :------ | :------ |
 | LEDs | [examples/LEDs](examples/LEDs) |
 | Teclado analógico | [examples/AnalogKeyboard](examples/AnalogKeyboard) |
+| Controles Bluetooth | [13 exemplos da ES_Joystick](examples/Joystick/README.md) |
 | Botão digital | [examples/DigitalButton](examples/DigitalButton) |
 | Buzzer | [examples/Buzzer](examples/Buzzer) |
 | Câmera OV2640 | [examples/Camera](examples/Camera) |
 | Display TFT | [examples/Display-TFT](examples/Display-TFT) |
 | Arquivos, SD, SPIFFS e LittleFS | [examples/File](examples/File) |
 | Expansor I2C PCF8574 | [examples/i2C_Expander](examples/i2C_Expander) |
+| PWM individual e em grupo | [i2C_pwm](examples/i2C_Expander/i2C_pwm/i2C_pwm.ino) e [i2C_pwmMask](examples/i2C_Expander/i2C_pwmMask/i2C_pwmMask.ino) |
+| Servo posicional e contínuo no mesmo expansor | [i2C_Servo](examples/i2C_Servo/i2C_Servo.ino) |
 | Potenciômetros | [examples/Potentiometer](examples/Potentiometer) |
 | Controle de carro/robô | [examples/CarControl](examples/CarControl) |
 | Robô seguidor de linha | [examples/CarLineFollower](examples/CarLineFollower) |
-| Sensor de distância VL53L0X | [examples/SensorDistance](examples/SensorDistance) e [examples/SensorDistanceTimingBudget](examples/SensorDistanceTimingBudget) |
+| Sensor de distância VL53L0X | [examples/SensorDistance](examples/SensorDistance) e [SensorDistanceTimingBudget](examples/SensorDistance/SensorDistanceTimingBudget) |
 | Controle de tempo | [examples/TimeInterval](examples/TimeInterval) |
 | Projetos completos | [examples/FullProjects](examples/FullProjects) |
 
@@ -477,7 +543,7 @@ No PlatformIO, os exemplos podem ser consultados diretamente na pasta `examples`
 
 - [Site oficial da ES Developer](https://www.esdeveloper.com.br/)
 - [Canal ES Developer no YouTube](https://www.youtube.com/esdeveloperbr?sub_confirmation=1)
-- [Assistente IA ES32Lab](https://chatgpt.com/g/g-uwhCVM9MJ-es32lab)
+- [Assistente IA ES32Lab](https://ia.esdeveloper.com.br/)
 - [Repositório ES32Lab](https://github.com/ESDeveloperBR/ES32Lab)
 - [Biblioteca TFT_eSPI_ES32Lab](https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab)
 - [Vídeo de introdução da ES32Lab](https://www.youtube.com/watch?v=F3Kxc9TrW4A)

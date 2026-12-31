@@ -1,4 +1,4 @@
-| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#conjunto-de-classes-contidas-na-lib-es32lab) |
+| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#classes-disponíveis) |
 | :------: |
 
 ---
@@ -39,7 +39,7 @@ Seja para criar efeitos sonoros dinâmicos ou reproduzir melodias detalhadas, a 
 
 O construtor `ES_Buzzer` é utilizado para inicializar uma nova instância da classe, configurando o pino PWM responsável por controlar o circuito do buzzer. Ele é essencial para estabelecer a conexão entre o buzzer e a placa ESP32, garantindo que o hardware esteja corretamente configurado para reprodução sonora.
 
-Na ES32Lab, existe uma constante pré-definida chamada **`P_BUZZER`**, que mapeia o pino correto do buzzer integrado ao hardware da placa. Essa constante, cujo valor é **GPIO25**, elimina a necessidade de memorizar os pinos GPIO utilizados e simplifica a configuração, tornando o código mais legível e menos suscetível a erros.
+Na ES32Lab, existe uma constante predefinida chamada **`P_BUZZER`**, que mapeia o pino correto do buzzer integrado ao hardware da placa. Essa constante, cujo valor é **GPIO25**, elimina a necessidade de memorizar os pinos GPIO utilizados e simplifica a configuração, tornando o código mais legível e menos suscetível a erros.
 
 #### Parâmetro
 - **`pinBuzzer`**: Define o pino GPIO do ESP32 que será utilizado para controlar o circuito do buzzer. Para projetos com a ES32Lab, recomenda-se o uso da constante **`P_BUZZER`**.
@@ -48,7 +48,7 @@ Na ES32Lab, existe uma constante pré-definida chamada **`P_BUZZER`**, que mapei
 
 Além da forma tradicional de inicializar o construtor com o pino GPIO do buzzer, a classe `ES_Buzzer` também oferece a possibilidade de criar uma instância sem passar nenhum parâmetro. Nesse caso, o pino padrão utilizado será o **GPIO25**, que corresponde ao pino do buzzer integrado na ES32Lab.
 
-Essa abordagem é útil para simplificar ainda mais o código, especialmente em projetos que utilizam a configuração padrão da ES32Lab, onde o pino do buzzer já está pré-definido.
+Essa abordagem é útil para simplificar ainda mais o código, especialmente em projetos que utilizam a configuração padrão da ES32Lab, onde o pino do buzzer já está predefinido.
 
 **Atenção:** Para que o buzzer funcione corretamente, é necessário verificar se o jumper está conectando o circuito do buzzer à GPIO correspondente da ES32Lab.
 
@@ -118,7 +118,7 @@ void sound(int note, int duration);
 
 #### Parâmetros:
 - **`note`**: Frequência da nota musical em Hertz (Hz). 
-  - Para facilitar a criação de músicas, as frequências das notas musicais já estão pré-definidas em constantes, como `NOTE_A4` para a nota Lá na oitava 4. Isso garante maior precisão e assertividade ao gerar músicas.
+  - Para facilitar a criação de músicas, as frequências das notas musicais já estão predefinidas em constantes, como `NOTE_A4` para a nota Lá na oitava 4. Isso garante maior precisão e assertividade ao gerar músicas.
 - **`duration`**: Duração da nota em milissegundos.
 
 #### Exemplo:
@@ -128,7 +128,7 @@ Reproduz a nota **A4** por **500ms**.
 buzzer.sound(NOTE_A4, 500);
 ```
 
-**Ressalva:** Sempre utilize as constantes pré-definidas das notas musicais, como `NOTE_C4`, `NOTE_E4` ou `NOTE_G4`, para obter resultados mais precisos e consistentes. Estas constantes já estão otimizadas para representar as frequências reais das notas musicais.
+**Ressalva:** Sempre utilize as constantes predefinidas das notas musicais, como `NOTE_C4`, `NOTE_E4` ou `NOTE_G4`, para obter resultados mais precisos e consistentes. Estas constantes já estão otimizadas para representar as frequências reais das notas musicais.
 
 
 ### end()
@@ -369,5 +369,5 @@ void loop() {
 
 ---
 
-| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#conjunto-de-classes-contidas-na-lib-es32lab) |
+| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#classes-disponíveis) |
 | :------: |

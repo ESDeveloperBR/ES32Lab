@@ -1,4 +1,3 @@
-
 /**
  * @brief Example: Using multiple I2C GPIO expanders (PCF8574) with ES32Lab
  * | Exemplo: Utilizando múltiplos expansores de GPIO I2C (PCF8574) com a ES32Lab
@@ -8,18 +7,23 @@
  * You can connect and control multiple I2C expanders at the same time, as long as each one has a different address.
  * If you do not know the I2C address of your device, use the I2C scanner example available at:
  * https://github.com/ESDeveloperBR/ES32Lab/blob/main/examples/i2C_Expander/i2C_scanI2C/i2C_scanI2C.ino
- * 
+ *
  * | Este exemplo demonstra como controlar vários expansores de GPIO I2C (PCF8574) simultaneamente utilizando a biblioteca ES32Lab.
  * Cada expansor deve possuir um endereço I2C único no barramento. O código mostra como instanciar e operar dois expansores de forma independente, ligando e desligando todos os seus pinos em sequência.
  * É possível conectar e controlar diversos expansores I2C ao mesmo tempo, desde que cada um possua um endereço diferente.
  * Caso você não saiba o endereço I2C do seu dispositivo, utilize o exemplo de scanner I2C disponível em:
  * https://github.com/ESDeveloperBR/ES32Lab/blob/main/examples/i2C_Expander/i2C_scanI2C/i2C_scanI2C.ino
  *
- * @warning Ensure that the ES32Lab library (https://github.com/ESDeveloperBR/ES32Lab) is installed and properly configured.
- * | Certifique-se de que a biblioteca ES32Lab (https://github.com/ESDeveloperBR/ES32Lab) esteja instalada e configurada corretamente.
+ * @warning Install both libraries, even if you don't use the display.
+ * | Instale as duas bibliotecas, mesmo que não use o display.
+ *   - ES32Lab: https://github.com/ESDeveloperBR/ES32Lab
+ *   - TFT_eSPI_ES32Lab: https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab
  *
  * @see Official documentation: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_PCF8574#readme
  * | Documentação oficial: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_PCF8574#readme
+ *
+ * @see Have any questions? Ask the ES32Lab AI assistant: https://ia.esdeveloper.com.br/
+ * | Ficou com alguma dúvida? Pergunte à inteligência artificial da ES32Lab: https://ia.esdeveloper.com.br/
  *
  * @see Official board: https://www.esdeveloper.com.br
  * | Placa oficial disponível em: https://www.esdeveloper.com.br

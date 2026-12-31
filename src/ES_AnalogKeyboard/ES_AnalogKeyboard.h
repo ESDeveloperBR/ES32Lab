@@ -46,7 +46,7 @@ class ES_AnalogKeyboard {
         boolean  _keyPress[16] = {false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false}; // Verifica se a tecla foi pressionada | Checks if the key is pressed
         boolean  _keyRelease[16] = {true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true};  // Verifica se a tecla foi solta | Checks if the key is released
         uint8_t  _readingAccuracy;  // Precisão de leitura dos valores analógicos | Reading accuracy of analog values
-        uint8_t  _getIndex(uint16_t address); // Retorna o endereço do Array correspodente a determinada tecla. | Returns the array index corresponding to a specific key.
+        uint8_t  _getIndex(uint16_t address); // Retorna o endereço do Array correspondente a determinada tecla. | Returns the array index corresponding to a specific key.
     
     public:
         ES_AnalogKeyboard(uint8_t pinKeyboard = P_KEYBOARD, uint8_t readingAccuracy = 20);

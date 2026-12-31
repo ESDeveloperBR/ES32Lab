@@ -1,34 +1,43 @@
-/*
-  (Português)
-  Exemplo de Utilização do Método debugRead() da Classe ES_AnalogKeyboard
-
-  Objetivo:
-  Este exemplo demonstra como utilizar o método debugRead() da classe ES_AnalogKeyboard para obter leituras precisas dos valores analógicos
-  correspondentes às teclas do teclado analógico da ES32Lab. O método debugRead() coleta múltiplas amostras dos valores analógicos,
-  calcula os valores mínimos, máximos e a média, e imprime esses valores no terminal serial. Essa informação é útil para calibrar
-  e ajustar a precisão da leitura das teclas.
-
-  Aplicação:
-  - O método debugRead() deve ser usado para depuração e calibração do teclado analógico.
-  - Segure pressionada a tecla a ser analisada e aguarde a resposta de pelo menos 3 resultados antes de soltar a tecla.
-  - Os resultados ajudarão a determinar os valores analógicos precisos das teclas, permitindo ajustes finos na configuração do teclado.
-
-  Passos:
-  1. Conecte o teclado analógico ao pino especificado na criação do objeto ES_AnalogKeyboard.
-     - A GPIO padrão do ESP32 conectada na ES32Lab para o teclado analógico é `P_KEY` (ou GPIO 33).
-     - YouTube (https://www.youtube.com/watch?v=xpoNbSA8pPM&t=324s)
-  2. Carregue o código no ESP32 e abra o terminal serial na velocidade de 115200 bps.
-  3. Siga as instruções no terminal serial para segurar e soltar as teclas.
-
-  Nota:
-  É importante garantir que a biblioteca do display (https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab) esteja instalada,
-  pois ela é fundamental para o funcionamento da LIB ES32Lab.
-
-  Autor: ES Developer
-  GitHub: https://github.com/ESDeveloperBR/ES32Lab
-  YouTube: https://www.youtube.com/@ESDeveloperBR
-  Criação: 08/07/2024   (mm/dd/yyyy)
-*/
+/**
+ * (Português)
+ * Exemplo de Utilização do Método debugRead() da Classe ES_AnalogKeyboard
+ *
+ * Objetivo:
+ * Este exemplo demonstra como utilizar o método debugRead() da classe ES_AnalogKeyboard para obter leituras precisas dos valores analógicos
+ * correspondentes às teclas do teclado analógico da ES32Lab. O método debugRead() coleta múltiplas amostras dos valores analógicos,
+ * calcula os valores mínimos, máximos e a média, e imprime esses valores no terminal serial. Essa informação é útil para calibrar
+ * e ajustar a precisão da leitura das teclas.
+ *
+ * Aplicação:
+ * - O método debugRead() deve ser usado para depuração e calibração do teclado analógico.
+ * - Segure pressionada a tecla a ser analisada e aguarde a resposta de pelo menos 3 resultados antes de soltar a tecla.
+ * - Os resultados ajudarão a determinar os valores analógicos precisos das teclas, permitindo ajustes finos na configuração do teclado.
+ *
+ * Passos:
+ * 1. Conecte o teclado analógico ao pino especificado na criação do objeto ES_AnalogKeyboard.
+ *    - A GPIO padrão do ESP32 conectada na ES32Lab para o teclado analógico é `P_KEY` (ou GPIO 33).
+ *    - YouTube (https://www.youtube.com/watch?v=xpoNbSA8pPM&t=324s)
+ * 2. Carregue o código no ESP32 e abra o terminal serial na velocidade de 115200 bps.
+ * 3. Siga as instruções no terminal serial para segurar e soltar as teclas.
+ *
+ * Autor: ES Developer
+ * YouTube: https://www.youtube.com/@ESDeveloperBR
+ * Criação: 08/07/2024   (mm/dd/yyyy)
+ *
+ * @warning Install both libraries, even if you don't use the display.
+ * | Instale as duas bibliotecas, mesmo que não use o display.
+ *   - ES32Lab: https://github.com/ESDeveloperBR/ES32Lab
+ *   - TFT_eSPI_ES32Lab: https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab
+ *
+ * @see Official documentation: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_AnalogKeyboard#readme
+ * | Documentação oficial: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_AnalogKeyboard#readme
+ *
+ * @see Have any questions? Ask the ES32Lab AI assistant: https://ia.esdeveloper.com.br/
+ * | Ficou com alguma dúvida? Pergunte à inteligência artificial da ES32Lab: https://ia.esdeveloper.com.br/
+ *
+ * @see Official board: https://www.esdeveloper.com.br
+ * | Placa oficial disponível em: https://www.esdeveloper.com.br
+ */
 
 /*
   (English)

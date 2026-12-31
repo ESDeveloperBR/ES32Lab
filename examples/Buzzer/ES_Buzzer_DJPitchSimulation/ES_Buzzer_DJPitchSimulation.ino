@@ -2,27 +2,32 @@
  * @file ES_Buzzer_DJPitchSimulation.ino
  * @brief Simulates DJ pitch control, where both pitch and speed are dynamically adjusted, mimicking a vinyl record's rotation changes.
  * | Simula o controle de pitch de DJs, onde tanto o pitch quanto a velocidade são ajustados dinamicamente, imitando as mudanças de rotação de um disco de vinil.
- * 
+ *
  * This example demonstrates the use of the `setPitchAndSpeed()` method from the ES_Buzzer class to create a realistic DJ-like pitch and speed effect.
  * Two onboard potentiometers are used to control the sound volume and simulate the pitch-speed relationship in real time.
  * | Este exemplo demonstra o uso do método `setPitchAndSpeed()` da classe ES_Buzzer para criar um efeito realista de pitch e velocidade semelhante ao de DJs.
  * Dois potenciômetros integrados são usados para controlar o volume do som e simular a relação entre pitch e velocidade em tempo real.
- * 
+ *
  * A small melody is included for testing purposes only.
  * | Uma pequena melodia é incluída apenas para fins de teste.
  *
- * @warning Make sure the ES32Lab library (https://github.com/ESDeveloperBR/ES32Lab) and its dependency TFT_eSPI_ES32Lab (https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab) are installed.
- * | Certifique-se de que a biblioteca ES32Lab (https://github.com/ESDeveloperBR/ES32Lab) e sua dependência TFT_eSPI_ES32Lab (https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab) estejam instaladas.
- * 
  * @attention Ensure that the buzzer of the ES32Lab is activated via the green jumper "BUZZER/P25" and the potentiometers are activated via the blue jumpers. If this is not done, the buzzer and potentiometer controls will not function.
  * | Atenção: Lembre-se de ativar o buzzer da ES32Lab através do jumper verde "BUZZER/P25" e os potenciômetros através dos Jumpers Azuis. Caso isso não esteja feito, o buzzer e os controles pelos potenciômetros não funcionarão.
  *
+ * @warning Install both libraries, even if you don't use the display.
+ * | Instale as duas bibliotecas, mesmo que não use o display.
+ *   - ES32Lab: https://github.com/ESDeveloperBR/ES32Lab
+ *   - TFT_eSPI_ES32Lab: https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab
+ *
+ * @see Official documentation: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_Buzzer#readme
+ * | Documentação oficial: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_Buzzer#readme
+ *
+ * @see Have any questions? Ask the ES32Lab AI assistant: https://ia.esdeveloper.com.br/
+ * | Ficou com alguma dúvida? Pergunte à inteligência artificial da ES32Lab: https://ia.esdeveloper.com.br/
+ *
  * @see Official board: https://www.esdeveloper.com.br
  * | Placa oficial disponível em: https://www.esdeveloper.com.br
- *
- * @see ES_Buzzer documentation: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_Buzzer#readme
- * | Documentação da classe ES_Buzzer: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_Buzzer#readme
-*/
+ */
 
 #include <Arduino.h>
 #include <ES32Lab.h>

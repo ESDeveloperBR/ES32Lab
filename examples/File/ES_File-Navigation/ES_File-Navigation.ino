@@ -1,40 +1,45 @@
 /**
-* @brief This example demonstrates how to use the navigation methods from the ES_File class to traverse files in a directory.
-* The methods include `getLastFileName`, `getPreviousFileName`, and `getNextFileName`, allowing navigation through files in forward and reverse order.
-* | Este exemplo demonstra como usar os métodos de navegação da classe ES_File para percorrer arquivos em um diretório.
-* Os métodos incluem `getLastFileName`, `getPreviousFileName` e `getNextFileName`, permitindo a navegação pelos arquivos em ordem direta e inversa.
-*
-* @details The example initializes the file system (LittleFS in this case) using `fileManager.begin(LittleFS)`. 
-* It creates a directory with multiple files and demonstrates the following navigation methods:
-* - `getFirstFileName`: Retrieves the first file in the directory.
-* - `getLastFileName`: Retrieves the last file in the directory.
-* - `getPreviousFileName`: Retrieves the file that comes before the current file in reverse order.
-* - `getNextFileName`: Retrieves the file that comes after the current file in forward order.
-* Each method is demonstrated with examples, including cases where the methods are used repeatedly to traverse all files in a directory.
-* Additionally, the example shows how to pass a specific file name to `getNextFileName` to retrieve the next file relative to it.
-* | O exemplo inicializa o sistema de arquivos (LittleFS neste caso) usando `fileManager.begin(LittleFS)`.
-* Ele cria um diretório com vários arquivos e demonstra os seguintes métodos de navegação:
-* - `getFirstFileName`: Obtém o primeiro arquivo no diretório.
-* - `getLastFileName`: Obtém o último arquivo no diretório.
-* - `getPreviousFileName`: Obtém o arquivo que vem antes do arquivo atual em ordem inversa.
-* - `getNextFileName`: Obtém o arquivo que vem após o arquivo atual em ordem direta.
-* Cada método é demonstrado com exemplos, incluindo casos em que os métodos são usados repetidamente para percorrer todos os arquivos em um diretório.
-* Além disso, o exemplo mostra como passar um nome de arquivo específico para `getNextFileName` para obter o próximo arquivo relativo a ele.
-*
-* @warning Ensure that the ES32Lab library (https://github.com/ESDeveloperBR/ES32Lab) is installed and properly configured.
-* | Certifique-se de que a biblioteca ES32Lab (https://github.com/ESDeveloperBR/ES32Lab) esteja instalada e configurada corretamente.
-* 
-* @note This example can be adapted to work with other file systems, such as LittleFS or SD, by changing the parameter 
-* in the `fileManager.begin()` method.
-* | Este exemplo pode ser adaptado para funcionar com outros sistemas de arquivos, como LittleFS ou SD, alterando o parâmetro 
-* no método `fileManager.begin()`.
-* 
-* @see Official documentation: https://github.com/ESDeveloperBR/ES32Lab/blob/main/src/ES_File/README.md
-* | Documentação oficial: https://github.com/ESDeveloperBR/ES32Lab/blob/main/src/ES_File/README.md
-* 
-* @see Official board: https://www.esdeveloper.com.br
-* | Placa oficial disponível em: https://www.esdeveloper.com.br
-*/
+ * @brief This example demonstrates how to use the navigation methods from the ES_File class to traverse files in a directory.
+ * The methods include `getLastFileName`, `getPreviousFileName`, and `getNextFileName`, allowing navigation through files in forward and reverse order.
+ * | Este exemplo demonstra como usar os métodos de navegação da classe ES_File para percorrer arquivos em um diretório.
+ * Os métodos incluem `getLastFileName`, `getPreviousFileName` e `getNextFileName`, permitindo a navegação pelos arquivos em ordem direta e inversa.
+ *
+ * @details The example initializes the file system (LittleFS in this case) using `fileManager.begin(LittleFS)`.
+ * It creates a directory with multiple files and demonstrates the following navigation methods:
+ * - `getFirstFileName`: Retrieves the first file in the directory.
+ * - `getLastFileName`: Retrieves the last file in the directory.
+ * - `getPreviousFileName`: Retrieves the file that comes before the current file in reverse order.
+ * - `getNextFileName`: Retrieves the file that comes after the current file in forward order.
+ * Each method is demonstrated with examples, including cases where the methods are used repeatedly to traverse all files in a directory.
+ * Additionally, the example shows how to pass a specific file name to `getNextFileName` to retrieve the next file relative to it.
+ * | O exemplo inicializa o sistema de arquivos (LittleFS neste caso) usando `fileManager.begin(LittleFS)`.
+ * Ele cria um diretório com vários arquivos e demonstra os seguintes métodos de navegação:
+ * - `getFirstFileName`: Obtém o primeiro arquivo no diretório.
+ * - `getLastFileName`: Obtém o último arquivo no diretório.
+ * - `getPreviousFileName`: Obtém o arquivo que vem antes do arquivo atual em ordem inversa.
+ * - `getNextFileName`: Obtém o arquivo que vem após o arquivo atual em ordem direta.
+ * Cada método é demonstrado com exemplos, incluindo casos em que os métodos são usados repetidamente para percorrer todos os arquivos em um diretório.
+ * Além disso, o exemplo mostra como passar um nome de arquivo específico para `getNextFileName` para obter o próximo arquivo relativo a ele.
+ *
+ * @note This example can be adapted to work with other file systems, such as LittleFS or SD, by changing the parameter
+ * in the `fileManager.begin()` method.
+ * | Este exemplo pode ser adaptado para funcionar com outros sistemas de arquivos, como LittleFS ou SD, alterando o parâmetro
+ * no método `fileManager.begin()`.
+ *
+ * @warning Install both libraries, even if you don't use the display.
+ * | Instale as duas bibliotecas, mesmo que não use o display.
+ *   - ES32Lab: https://github.com/ESDeveloperBR/ES32Lab
+ *   - TFT_eSPI_ES32Lab: https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab
+ *
+ * @see Official documentation: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_File#readme
+ * | Documentação oficial: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_File#readme
+ *
+ * @see Have any questions? Ask the ES32Lab AI assistant: https://ia.esdeveloper.com.br/
+ * | Ficou com alguma dúvida? Pergunte à inteligência artificial da ES32Lab: https://ia.esdeveloper.com.br/
+ *
+ * @see Official board: https://www.esdeveloper.com.br
+ * | Placa oficial disponível em: https://www.esdeveloper.com.br
+ */
 
 #include <Arduino.h>    // Library for Arduino core functions | Biblioteca para funções principais do Arduino
 #include <ES32Lab.h>    // Library used to facilitate the use of the ES32Lab board | Biblioteca usada para facilitar o uso da placa ES32Lab

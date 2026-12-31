@@ -1,28 +1,33 @@
 /**
-* @brief This example demonstrates how to use the `copy` method from the ES_File class to copy files within the same file system.
-* The example uses LittleFS as the file system, but it can be adapted to work with other file systems such as SD or SPIFFS.
-* | Este exemplo demonstra como usar o método `copy` da classe ES_File para copiar arquivos dentro do mesmo sistema de arquivos.
-* O exemplo utiliza o LittleFS como sistema de arquivos, mas pode ser adaptado para funcionar com outros sistemas de arquivos, como SD ou SPIFFS.
-*
-* @details The example initializes the file system (LittleFS in this case), creates a source file with content, 
-* and then copies it to a new destination file using the `copy` method. The content of both files is displayed to verify the operation.
-* | O exemplo inicializa o sistema de arquivos (LittleFS neste caso), cria um arquivo de origem com conteúdo 
-* e, em seguida, o copia para um novo arquivo de destino usando o método `copy`. O conteúdo de ambos os arquivos é exibido para verificar a operação.
-*
-* @warning Ensure that the ES32Lab library (https://github.com/ESDeveloperBR/ES32Lab) is installed and properly configured.
-* | Certifique-se de que a biblioteca ES32Lab (https://github.com/ESDeveloperBR/ES32Lab) esteja instalada e configurada corretamente.
-* 
-* @note This example can be adapted to work with other file systems, such as LittleFS or SD, by changing the parameter 
-* in the `fileManager.begin()` method.
-* | Este exemplo pode ser adaptado para funcionar com outros sistemas de arquivos, como LittleFS ou SD, alterando o parâmetro 
-* no método `fileManager.begin()`.
-* 
-* @see Official documentation: https://github.com/ESDeveloperBR/ES32Lab/blob/main/src/ES_File/README.md
-* | Documentação oficial: https://github.com/ESDeveloperBR/ES32Lab/blob/main/src/ES_File/README.md
-* 
-* @see Official board: https://www.esdeveloper.com.br
-* | Placa oficial disponível em: https://www.esdeveloper.com.br
-*/
+ * @brief This example demonstrates how to use the `copy` method from the ES_File class to copy files within the same file system.
+ * The example uses LittleFS as the file system, but it can be adapted to work with other file systems such as SD or SPIFFS.
+ * | Este exemplo demonstra como usar o método `copy` da classe ES_File para copiar arquivos dentro do mesmo sistema de arquivos.
+ * O exemplo utiliza o LittleFS como sistema de arquivos, mas pode ser adaptado para funcionar com outros sistemas de arquivos, como SD ou SPIFFS.
+ *
+ * @details The example initializes the file system (LittleFS in this case), creates a source file with content,
+ * and then copies it to a new destination file using the `copy` method. The content of both files is displayed to verify the operation.
+ * | O exemplo inicializa o sistema de arquivos (LittleFS neste caso), cria um arquivo de origem com conteúdo
+ * e, em seguida, o copia para um novo arquivo de destino usando o método `copy`. O conteúdo de ambos os arquivos é exibido para verificar a operação.
+ *
+ * @note This example can be adapted to work with other file systems, such as LittleFS or SD, by changing the parameter
+ * in the `fileManager.begin()` method.
+ * | Este exemplo pode ser adaptado para funcionar com outros sistemas de arquivos, como LittleFS ou SD, alterando o parâmetro
+ * no método `fileManager.begin()`.
+ *
+ * @warning Install both libraries, even if you don't use the display.
+ * | Instale as duas bibliotecas, mesmo que não use o display.
+ *   - ES32Lab: https://github.com/ESDeveloperBR/ES32Lab
+ *   - TFT_eSPI_ES32Lab: https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab
+ *
+ * @see Official documentation: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_File#readme
+ * | Documentação oficial: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_File#readme
+ *
+ * @see Have any questions? Ask the ES32Lab AI assistant: https://ia.esdeveloper.com.br/
+ * | Ficou com alguma dúvida? Pergunte à inteligência artificial da ES32Lab: https://ia.esdeveloper.com.br/
+ *
+ * @see Official board: https://www.esdeveloper.com.br
+ * | Placa oficial disponível em: https://www.esdeveloper.com.br
+ */
 
 #include <Arduino.h>    // Library for Arduino core functions | Biblioteca para funções principais do Arduino
 #include <ES32Lab.h>    // Library used to facilitate the use of the ES32Lab board | Biblioteca usada para facilitar o uso da placa ES32Lab

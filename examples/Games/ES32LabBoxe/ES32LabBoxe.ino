@@ -69,9 +69,6 @@
  * - Phase 4: Coice de Mula.
  *   | Fase 4: Coice de Mula.
  *
- * @warning Install the ES32Lab library and the ES Developer TFT_eSPI package before compiling.
- * | Instale a biblioteca ES32Lab e o pacote TFT_eSPI da ES Developer antes de compilar.
- *
  * PlatformIO dependencies | Dependências no PlatformIO:
  *
  *     lib_deps =
@@ -90,23 +87,24 @@
  * @author Ricardo Santini
  * @version 0.10
  *
- * @see ES32Lab library: https://github.com/ESDeveloperBR/ES32Lab
- * | Biblioteca ES32Lab: https://github.com/ESDeveloperBR/ES32Lab
+ * @see Related classes | Classes relacionadas
+ *   - ES_AnalogKeyboard: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_AnalogKeyboard#readme
+ *   - ES_TimeInterval: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_TimeInterval#readme
+ *   - ES_Buzzer: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_Buzzer#readme
  *
- * @see ES_TFT documentation: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_TFT#readme
- * | Documentação da ES_TFT: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_TFT#readme
+ * @warning Install both libraries, even if you don't use the display.
+ * | Instale as duas bibliotecas, mesmo que não use o display.
+ *   - ES32Lab: https://github.com/ESDeveloperBR/ES32Lab
+ *   - TFT_eSPI_ES32Lab: https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab
  *
- * @see ES_AnalogKeyboard documentation: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_AnalogKeyboard#readme
- * | Documentação da ES_AnalogKeyboard: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_AnalogKeyboard#readme
+ * @see Official documentation: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_TFT#readme
+ * | Documentação oficial: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_TFT#readme
  *
- * @see ES_TimeInterval documentation: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_TimeInterval#readme
- * | Documentação da ES_TimeInterval: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_TimeInterval#readme
+ * @see Have any questions? Ask the ES32Lab AI assistant: https://ia.esdeveloper.com.br/
+ * | Ficou com alguma dúvida? Pergunte à inteligência artificial da ES32Lab: https://ia.esdeveloper.com.br/
  *
- * @see ES_Buzzer documentation: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_Buzzer#readme
- * | Documentação da ES_Buzzer: https://github.com/ESDeveloperBR/ES32Lab/tree/main/src/ES_Buzzer#readme
- *
- * @see Official board and kits: https://www.esdeveloper.com.br
- * | Placa e kits oficiais: https://www.esdeveloper.com.br
+ * @see Official board: https://www.esdeveloper.com.br
+ * | Placa oficial disponível em: https://www.esdeveloper.com.br
  */
 
 #include <Arduino.h>  // Arduino framework | Framework Arduino
@@ -675,7 +673,7 @@ void clearCanvas(uint16_t color = TFT_BLACK) {
     return;
   }
 
-  // fillSprite limpa a memoria inteira do sprite, sem depender
+  // fillSprite limpa a memória inteira do sprite, sem depender
   // de viewport ou da area desenhada no quadro anterior.
   canvas.fillSprite(color);
 }
@@ -1162,8 +1160,8 @@ void drawOpeningFighter(
     gloveColor
   );
 
-  // Braco que golpeia. Somente o braco se move;
-  // o personagem nao atravessa a tela e nao deixa rastro.
+  // Braço que golpeia. Somente o braço se move;
+  // o personagem não atravessa a tela e não deixa rastro.
   int punchGloveX =
     bodyX +
     direction *
@@ -1352,7 +1350,7 @@ void drawOpening() {
   int bodyLean =
     punchExtension / 11;
 
-  // Posicoes fixas: somente os bracos sao animados.
+  // Posições fixas: somente os braços são animados.
   drawOpeningFighter(
     48,
     111 - bounce,
@@ -1544,7 +1542,7 @@ void updateOpening() {
     return;
   }
 
-  // Depois da animacao, aguarda uma nova tecla.
+  // Depois da animação, aguarda uma nova tecla.
   updateInputGate(
     OPENING_WAIT_MIN_MS
   );
@@ -1847,7 +1845,7 @@ void updateDifficultyMenu() {
     return;
   }
 
-  // Um unico clique inicia o jogo.
+  // Um único clique inicia o jogo.
   if (keyboard.press(KEY_CENTER)) {
     sfxMenuConfirm();
 
@@ -2966,7 +2964,7 @@ void drawCelebratingPlayer(
     TFT_DARKGREY
   );
 
-  // Pernas e tenis.
+  // Pernas e tênis.
   canvas.drawLine(
     x - 5,
     y + 19,
@@ -2999,7 +2997,7 @@ void drawCelebratingPlayer(
     TFT_WHITE
   );
 
-  // Calcao e tronco.
+  // Calção e tronco.
   canvas.fillRoundRect(
     x - 13,
     y - 5,
@@ -3017,7 +3015,7 @@ void drawCelebratingPlayer(
     TFT_BLACK
   );
 
-  // Faixa de campeao.
+  // Faixa de campeão.
   if (championStyle) {
     canvas.fillRect(
       x - 12,
@@ -3045,7 +3043,7 @@ void drawCelebratingPlayer(
     );
   }
 
-  // Cabeca vista de frente.
+  // Cabeça vista de frente.
   canvas.fillCircle(
     x,
     y - 16,
@@ -3126,7 +3124,7 @@ void drawCelebratingPlayer(
     rightGloveY = y - 31;
   }
 
-  // Braco esquerdo chacoalhando.
+  // Braço esquerdo chacoalhando.
   canvas.drawLine(
     x - 10,
     y,
@@ -3152,7 +3150,7 @@ void drawCelebratingPlayer(
     gloveColor
   );
 
-  // Braco direito chacoalhando.
+  // Braço direito chacoalhando.
   canvas.drawLine(
     x + 10,
     y,
@@ -3498,7 +3496,7 @@ void drawDefeatedPlayer(
     TFT_BLACK
   );
 
-  // Calçao e tronco inclinado.
+  // Calção e tronco inclinado.
   canvas.fillRoundRect(
     centerX - 12,
     baseY - 25,
@@ -3517,7 +3515,7 @@ void drawDefeatedPlayer(
     TFT_BLUE
   );
 
-  // Bracos caidos e luvas apoiadas.
+  // Braços caídos e luvas apoiadas.
   canvas.drawLine(
     centerX - 10,
     baseY - 39,
@@ -3548,7 +3546,7 @@ void drawDefeatedPlayer(
     TFT_RED
   );
 
-  // Cabeca baixa, agora vista de frente.
+  // Cabeça baixa, agora vista de frente.
   canvas.fillCircle(
     headX,
     headY,
@@ -4742,7 +4740,7 @@ void drawPlayerHair(int x, int headY) {
  * | Desenha parte inferior do corpo do jogador no framebuffer fora da tela.
  */
 void drawPlayerLowerBody(int x, int bodyY) {
-  // Calcao.
+  // Calção.
   canvas.fillRect(
     x - 8,
     bodyY + 9,
@@ -4751,7 +4749,7 @@ void drawPlayerLowerBody(int x, int bodyY) {
     TFT_NAVY
   );
 
-  // Pernas proximas e verticais.
+  // Pernas próximas e verticais.
   canvas.drawLine(
     x - 4,
     bodyY + 16,
@@ -7268,7 +7266,7 @@ void setup() {
     display.print("PARA O FRAMEBUFFER");
 
     Serial.println(
-      "Nao foi possivel criar o framebuffer."
+      "Não foi possível criar o framebuffer."
     );
 
     return;

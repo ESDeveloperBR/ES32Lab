@@ -1,4 +1,4 @@
-| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#conjunto-de-classes-contidas-na-lib-es32lab) |
+| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#classes-disponíveis) |
 | :------: |
 
 ---
@@ -367,7 +367,7 @@ void loop() {
 
     unsigned long elapsedTime = stopwatch.stopwatchStopMicros();
 
-    Serial.print("Tempo de execucao: ");
+    Serial.print("Tempo de execução: ");
     Serial.print(elapsedTime);
     Serial.println(" microssegundos.");
 
@@ -394,5 +394,5 @@ Quando publicados no repositório, eles poderão ser acessados em:
 
 ---
 
-| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#conjunto-de-classes-contidas-na-lib-es32lab) |
+| [Índice de classes contidas na LIB ES32Lab](https://github.com/ESDeveloperBR/ES32Lab#classes-disponíveis) |
 | :------: |

@@ -1,16 +1,25 @@
-/*
-Author: Eder Joao Santini
-email: esdeveloperbr@gmail.com
-Library Download: https://github.com/ESDeveloperBR/ES32Lab
-
-ATTENTION: ES32Lab depends on the library download
-  - TFT_eSPI_ES32Lab
-    https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab
-    
-Objective:
-- Alternately flashing the LEDs: Green (GPIO17), yellow (GPIO16), red (GPIO13), blue (GPIO12);
-- Adjustment of the activation speed of LEDs by potentiometers;
-*/
+/**
+ * Author: Eder Joao Santini
+ * email: esdeveloperbr@gmail.com
+ *
+ * Objective:
+ * - Alternately flashing the LEDs: Green (GPIO17), yellow (GPIO16), red (GPIO13), blue (GPIO12);
+ * - Adjustment of the activation speed of LEDs by potentiometers;
+ *
+ * @warning Install both libraries, even if you don't use the display.
+ * | Instale as duas bibliotecas, mesmo que não use o display.
+ *   - ES32Lab: https://github.com/ESDeveloperBR/ES32Lab
+ *   - TFT_eSPI_ES32Lab: https://github.com/ESDeveloperBR/TFT_eSPI_ES32Lab
+ *
+ * @see Official documentation: https://github.com/ESDeveloperBR/ES32Lab#readme
+ * | Documentação oficial: https://github.com/ESDeveloperBR/ES32Lab#readme
+ *
+ * @see Have any questions? Ask the ES32Lab AI assistant: https://ia.esdeveloper.com.br/
+ * | Ficou com alguma dúvida? Pergunte à inteligência artificial da ES32Lab: https://ia.esdeveloper.com.br/
+ *
+ * @see Official board: https://www.esdeveloper.com.br
+ * | Placa oficial disponível em: https://www.esdeveloper.com.br
+ */
 
 #include <Arduino.h>
 #include <ES32Lab.h>

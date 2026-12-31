@@ -2,7 +2,7 @@
     #define _ES32LAB_h
 
     #include <Arduino.h>
-    #define ES32LAB_VERSION "0.16.0 update 12/30/2026"   // mm/dd/yyyy
+    #define ES32LAB_VERSION "0.17.0 update 12/31/2026"   // mm/dd/yyyy
 
     // ---- Label impresso na ES32Lab ----
     #define P00      0
@@ -79,6 +79,7 @@
 
 
     // ---- Classe da LIB ES32Lab ----
+    #include "ES_Analog/ES_Analog.h"
     #include "ES_AnalogKeyboard/ES_AnalogKeyboard.h"
     #include "ES_Buzzer/ES_Buzzer.h"
     #include "ES_File/ES_File.h"

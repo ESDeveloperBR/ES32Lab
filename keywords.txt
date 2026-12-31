@@ -6,6 +6,7 @@
 # Classes (KEYWORD1)
 #######################################
 ES32Lab	KEYWORD1
+ES_Analog	KEYWORD1
 ES_AnalogKeyboard	KEYWORD1
 ES_Buzzer	KEYWORD1
 ES_File	KEYWORD1
@@ -24,6 +25,16 @@ UniversalPanel	KEYWORD1
 # Methods and Public Members (KEYWORD2)
 #######################################
 begin	KEYWORD2
+readDetails	KEYWORD2
+readMilliVolts	KEYWORD2
+usesFactoryCalibration	KEYWORD2
+valid	KEYWORD2
+inRange	KEYWORD2
+poll	KEYWORD2
+reset	KEYWORD2
+capturePoint	KEYWORD2
+hasCalibration	KEYWORD2
+clearCalibration	KEYWORD2
 motion	KEYWORD2
 batteryLevel	KEYWORD2
 battery	KEYWORD2
@@ -307,6 +318,11 @@ getMeasurementTimingBudget	KEYWORD2
 # Constants and Macros (LITERAL1)
 #######################################
 ES32LAB_VERSION	LITERAL1
+ES_ANALOG_VERSION	LITERAL1
+ES_ANALOG_USE_ARDUINO_READ	LITERAL1
+ADC_MEAN	LITERAL1
+ADC_TRIMMED	LITERAL1
+ADC_MEDIAN	LITERAL1
 ES_JOYSTICK_VERSION	LITERAL1
 ES32LAB_HAS_JOYSTICK	LITERAL1
 ES_JOY_PLAYERS	LITERAL1

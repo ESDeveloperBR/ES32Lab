@@ -1,7 +1,7 @@
 {
     "name": "ES32Lab",
-    "keywords": "es32lab, ESDeveloperBR, ESDeveloper, Eder Santini, ESP32, display, SD, SPIFFS, file, LDR, i2c 8574, H bridge, keyboard, PCF8574, joystick, Bluetooth, MOCUTE-032, TCQI, PS4",
-    "description": "ES32Lab board support for Arduino and ESP32, including the PCF8574 expander and ES_Joystick for Bluetooth controllers.",
+    "keywords": "es32lab, ESDeveloperBR, ESDeveloper, Eder Santini, ESP32, display, SD, SPIFFS, file, LDR, i2c 8574, H bridge, keyboard, PCF8574, joystick, Bluetooth, MOCUTE-032, TCQI, PS4, ES_Analog, ADC1",
+    "description": "ES32Lab board support for Arduino and ESP32, including ES_Analog for ADC1 filtering and voltage calibration, the PCF8574 expander and ES_Joystick for Bluetooth controllers.",
     "repository": {
         "type": "git",
         "url": "https://github.com/ESDeveloperBR/ES32Lab"
@@ -11,7 +11,7 @@
         "url": "https://github.com/ESDeveloperBR/ES32Lab",
         "maintainer": true
     },
-    "version": "0.16.0",
+    "version": "0.17.0",
     "license": "MIT",
     "frameworks": "arduino",
     "platforms": "espressif32",
@@ -20,6 +20,7 @@
     },
     "headers": [
         "ES32Lab.h",
+        "ES_Analog.h",
         "ES_Joystick.h",
         "UniversalPanel.h"
     ]

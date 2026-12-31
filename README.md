@@ -171,6 +171,8 @@ Serial.println(ES32LAB_VERSION);
 
 ## Instalação
 
+A partir da versão **0.17.0**, a ES32Lab inclui a classe [ES_Analog](src/ES_Analog/README.md). Para fazer a primeira leitura de POT1, abra [Analog-Basic](examples/Analog/Analog-Basic/Analog-Basic.ino). Basta incluir `ES32Lab.h`. Se usava a classe separada, mantenha apenas a cópia da ES32Lab no caminho de compilação. O cabeçalho `ES_Analog.h` continua disponível.
+
 A partir da versão **0.16.0**, a ES32Lab inclui a classe [ES_Joystick](src/ES_Joystick/README.md) para o ESP32 original. Se você usava a biblioteca separada, mantenha apenas a implementação da ES32Lab no caminho de compilação. Seus programas podem continuar incluindo `ES_Joystick.h` e `UniversalPanel.h`.
 
 Se recebeu a biblioteca em ZIP, na Arduino IDE escolha **Sketch → Incluir Biblioteca → Adicionar biblioteca .ZIP** e selecione o arquivo da ES32Lab. No PlatformIO, extraia a pasta `ES32Lab` dentro de `lib/` do projeto e mantenha `TFT_eSPI_ES32Lab` em `lib_deps`. Se usar uma cópia local, retire as referências a outras versões da ES32Lab e à biblioteca separada do joystick em `lib_deps`.
@@ -426,6 +428,7 @@ A biblioteca ES32Lab possui classes específicas para facilitar o uso dos circui
 
 | Classe | Finalidade | Documentação |
 | :------ | :------ | :------ |
+| `ES_Analog` | Leitura do ADC1 com filtros, estimativa de tensão e calibração por entrada. | [README](src/ES_Analog/README.md) |
 | `ES_AnalogKeyboard` | Leitura do teclado analógico de 5 teclas. | [README](src/ES_AnalogKeyboard/README.md) |
 | `ES_DigitalButton` | Leitura de botões digitais com tratamento de estado. | [README](src/ES_DigitalButton/README.md) |
 | `ES_Buzzer` | Controle de buzzer e reprodução de tons. | [README](src/ES_Buzzer/README.md) |
@@ -504,6 +507,7 @@ A biblioteca ES32Lab acompanha diversos exemplos prontos para uso, organizados p
 | Recurso | Exemplos |
 | :------ | :------ |
 | LEDs | [examples/LEDs](examples/LEDs) |
+| Leitura analógica e calibração | [9 exemplos da ES_Analog](src/ES_Analog/README.md#exemplos) |
 | Teclado analógico | [examples/AnalogKeyboard](examples/AnalogKeyboard) |
 | Controles Bluetooth | [13 exemplos da ES_Joystick](examples/Joystick/README.md) |
 | Botão digital | [examples/DigitalButton](examples/DigitalButton) |

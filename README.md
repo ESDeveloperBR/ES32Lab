@@ -171,7 +171,7 @@ Serial.println(ES32LAB_VERSION);
 
 ## Instalação
 
-A partir da versão **0.17.0**, a ES32Lab inclui a classe [ES_Analog](src/ES_Analog/README.md). Para fazer a primeira leitura de POT1, abra [Analog-Basic](examples/Analog/Analog-Basic/Analog-Basic.ino). Basta incluir `ES32Lab.h`. Se usava a classe separada, mantenha apenas a cópia da ES32Lab no caminho de compilação. O cabeçalho `ES_Analog.h` continua disponível.
+A classe [ES_Analog](src/ES_Analog/README.md) faz parte da ES32Lab desde a versão **0.17.0**. Em projetos que utilizavam a distribuição independente, mantenha uma única implementação no caminho de compilação. O cabeçalho `ES_Analog.h` permanece disponível por compatibilidade.
 
 A partir da versão **0.16.0**, a ES32Lab inclui a classe [ES_Joystick](src/ES_Joystick/README.md) para o ESP32 original. Se você usava a biblioteca separada, mantenha apenas a implementação da ES32Lab no caminho de compilação. Seus programas podem continuar incluindo `ES_Joystick.h` e `UniversalPanel.h`.
 
@@ -507,7 +507,7 @@ A biblioteca ES32Lab acompanha diversos exemplos prontos para uso, organizados p
 | Recurso | Exemplos |
 | :------ | :------ |
 | LEDs | [examples/LEDs](examples/LEDs) |
-| Leitura analógica e calibração | [9 exemplos da ES_Analog](src/ES_Analog/README.md#exemplos) |
+| Leitura analógica e calibração | [9 exemplos da ES_Analog](src/ES_Analog/README.md#exemplos-oficiais) |
 | Teclado analógico | [examples/AnalogKeyboard](examples/AnalogKeyboard) |
 | Controles Bluetooth | [13 exemplos da ES_Joystick](examples/Joystick/README.md) |
 | Botão digital | [examples/DigitalButton](examples/DigitalButton) |

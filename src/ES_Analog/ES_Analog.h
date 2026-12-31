@@ -12,13 +12,15 @@
 
 /**
  * @class ES_Analog
- * @brief Measures slowly changing signals on ADC1 with one object per input.
- * | Mede sinais lentos no ADC1 com um objeto por entrada.
+ * @brief Acquires and filters 12-bit ADC1 counts on the classic ESP32.
+ * | Adquire e filtra contagens de 12 bits do ADC1 no ESP32 clássico.
  *
- * Use ES_Analog sensor(P_POT1), call sensor.begin() in setup() and print sensor.read().
- * | Crie ES_Analog sensor(P_POT1), chame sensor.begin() em setup() e imprima sensor.read().
- * For voltage and warnings, call sensor.readDetails() and check the result with inRange().
- * | Para obter a tensão e os avisos, use sensor.readDetails() e verifique o resultado com inRange().
+ * Each input has its own sample count, filter and optional voltage adjustment.
+ * | Cada entrada tem quantidade de amostras, filtro e ajuste de tensão próprios.
+ * read() returns counts. readMilliVolts() returns pin voltage in mV.
+ * | read() retorna contagens. readMilliVolts() retorna a tensão no pino em mV.
+ * readDetails() returns counts, voltages and flags from the same batch.
+ * | readDetails() retorna contagens, tensões e avisos do mesmo lote.
  *
  * @note Factory calibration and filtering need no external instruments. An optional adjustment lives in RAM.
  * | A calibração de fábrica e o filtro dispensam instrumentos externos. O ajuste opcional fica na RAM.
@@ -111,8 +113,8 @@ public:
      * | Seleciona uma entrada do ADC1 sem acessar o hardware.
      * @param pin Physical GPIO number from 32 to 39. Use a pin available on your board.
      * | Número físico do GPIO de 32 a 39. Use um pino disponível na sua placa.
-     * @note Connect POT1 to P36 on the ES32Lab to try ES_Analog sensor(P36). Call begin() in setup().
-     * | Na ES32Lab, ligue POT1 ao P36 para experimentar ES_Analog sensor(P36). Chame begin() em setup().
+     * @note Call begin() before acquisition. Invalid pin numbers cause begin() to fail.
+     * | Chame begin() antes da aquisição. Um número de pino inválido faz begin() retornar false.
      */
     explicit ES_Analog(int pin);
 
@@ -124,13 +126,21 @@ public:
      * @param samples Number of conversions per reading, from 1 to 64. The default is 8.
      * | Número de conversões por leitura, de 1 a 64. O padrão é 8.
      * @param filter Choose one filter per input. | Escolha um filtro por entrada.
-     * - ADC_MEAN averages all samples. | Calcula a média de todas as amostras.
+     * - ADC_MEAN averages all samples. Use it when every variation contributes to the result.
+     *   | ADC_MEAN calcula a média de todas as amostras. Use quando toda variação importa.
      * - ADC_TRIMMED (default) removes one minimum and one maximum for 3 or more samples.
      *   | ADC_TRIMMED (padrão) descarta um mínimo e um máximo a partir de 3 amostras.
-     *   With 1 or 2 it uses all samples. | Com 1 ou 2, usa todas as amostras.
+     *   Reduces isolated extremes. With 1 or 2 samples, all values are used.
+     *   | Reduz o efeito de extremos isolados. Com 1 ou 2 amostras, usa todos os valores.
      * - ADC_MEDIAN takes the middle value in sorted order. For even counts it averages the middle pair.
      *   | ADC_MEDIAN usa o valor central em ordem crescente. Com quantidade par, faz a média dos dois centrais.
-     * @note Use only one line in setup(). | Escolha uma única linha para o setup().
+     *   Useful for repeated spikes when most samples represent the signal.
+     *   | Útil para picos repetidos quando a maioria das amostras representa o sinal.
+     * @note All three filters round to the nearest count, with ties rounded up.
+     * | Os três filtros arredondam para a contagem mais próxima. Empates arredondam para cima.
+     * @warning A single argument sets the sample count. Pass both arguments to select a filter.
+     * | Um argumento define a quantidade de amostras. Para escolher o filtro, informe os dois argumentos.
+     * @par Configuration alternatives | Alternativas de configuração
      * @code
      * sensor.begin();                 // 8 samples | 8 amostras, ADC_TRIMMED
      * sensor.begin(16);               // 16 samples | 16 amostras, ADC_TRIMMED
@@ -142,8 +152,8 @@ public:
      * | Retorna true se o número do GPIO, a quantidade de amostras e o filtro forem válidos e o conversor estiver pronto.
      * Otherwise returns false and disables reading until the next successful begin().
      * | Caso contrário, retorna false e desativa as leituras até o próximo begin() bem-sucedido.
-     * @note Call once in setup(). By default, the filter averages the middle six of eight samples.
-     * | Chame uma vez em setup(). Por padrão, o filtro calcula a média das seis amostras centrais entre oito.
+     * @note The initial pin setup reading is discarded. By default, six of eight samples are averaged.
+     * | A leitura de preparação do pino é descartada. Por padrão, a média usa seis de oito amostras.
      * Reconfiguring keeps the calibration. Reset any partial Batch before resuming poll().
      * | Reconfigurar preserva a calibração. Descarte o lote parcial com batch.reset() antes de retomar poll().
      * @warning A true result cannot rule out GPIO, attenuation or ADC faults. Resolution is not verified.
@@ -168,8 +178,8 @@ public:
      * | Coleta um novo lote e filtra as contagens do ADC sem converter em tensão.
      * @return A count from 0 to 4095, or INVALID if acquisition failed.
      * | Retorna uma contagem de 0 a 4095 ou INVALID se a aquisição falhar.
-     * @note Serial.println(sensor.read()); prints the count. INVALID is 65535. Voltage calibration does not change it.
-     * | Serial.println(sensor.read()); mostra a contagem. INVALID vale 65535. A calibração de tensão não altera a contagem.
+     * @note INVALID is 65535. Voltage calibration does not change it.
+     * | INVALID vale 65535. A calibração de tensão não altera a contagem.
      * @warning This shortcut omits warnings. The endpoint counts 0 and 4095 may indicate clipping.
      * | Este atalho omite os avisos. As contagens extremas 0 e 4095 podem indicar recorte.
      */

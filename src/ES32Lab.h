@@ -2,7 +2,7 @@
     #define _ES32LAB_h
 
     #include <Arduino.h>
-    #define ES32LAB_VERSION "0.17.0 update 12/31/2026"   // mm/dd/yyyy
+    #define ES32LAB_VERSION "0.17.1 update 12/31/2026"   // mm/dd/yyyy
 
     // ---- Label impresso na ES32Lab ----
     #define P00      0

@@ -5,99 +5,61 @@
 
 # Documentação da Classe ES_Analog
 
-A `ES_Analog` lê sinais analógicos lentos no ADC1 do **ESP32 clássico**. Comece girando o potenciômetro POT1 e acompanhando os números no Monitor Serial. A classe reúne várias amostras do pino em uma única leitura. Esse conjunto de amostras é um **lote**.
+A classe `ES_Analog` gerencia a aquisição, a filtragem e a conversão de sinais analógicos nas entradas do **ADC1 do ESP32 clássico**. Cada instância representa uma entrada e mantém sua própria configuração de amostragem, filtro e calibração de tensão.
 
-| Quero obter | Método | Resultado |
-|---|---|---|
-| A posição do potenciômetro em contagens | [`sensor.read()`](#metodo-read) | Um número de 0 a 4095 |
-| A tensão no pino | [`sensor.readMilliVolts()`](#metodo-milivolts) | Uma estimativa em milivolts (mV) |
-| A contagem, a tensão e os avisos do mesmo lote | [`sensor.readDetails()`](#metodo-detalhes) | Um objeto `ES_Analog::Reading` |
+O conversor analógico-digital (ADC) representa cada amostra por uma **contagem de 12 bits**, entre 0 e 4095. A classe reúne as amostras de uma leitura em um **lote** e aplica o filtro às contagens. Quando o método solicita tensão, a classe converte a contagem filtrada em milivolts e aplica a correção opcional da entrada.
 
-**Cada chamada inicia uma nova leitura.** Para ver a contagem e a tensão das mesmas amostras, chame `readDetails()` uma vez. Os atalhos `read()` e `readMilliVolts()` devolvem `ES_Analog::INVALID` (65535) quando o respectivo resultado está indisponível.
+### **Principais Recursos**
+
+- **Filtragem por entrada.** De 1 a 64 amostras por lote, com média aritmética, média com descarte dos extremos ou mediana.
+- **Leitura imediata.** Acesso à contagem, à tensão ou ao conjunto de valores e avisos de uma mesma aquisição.
+- **Leitura espaçada.** Aquisição de uma amostra por chamada, com intervalo definido pela aplicação.
+- **Calibração de tensão.** Conversão pelos parâmetros do chip ou pela referência nominal, com ajuste adicional por dois pontos ou por tabela.
+- **Diagnóstico.** Registro dos extremos de cada lote, detecção de recorte e indicação de falhas de aquisição e conversão.
+
+---
 
 ## Índice
 
-1. [Como incluir a classe](#como-incluir-a-classe)
-2. [Primeira leitura](#primeira-leitura)
-3. [Construtor e configuração](#construtor-e-configuração)
-    - [`ES_Analog(pin)`](#metodo-construtor)
+1. [Construtor](#construtor)
+    - [`ES_Analog(int pin)`](#metodo-construtor)
+2. [Configuração no `setup()`](#configuração-no-setup)
     - [`begin()`](#metodo-begin)
+    - [Algoritmos de filtragem](#algoritmos-de-filtragem) · [`ADC_MEAN`](#adc_mean) · [`ADC_TRIMMED`](#adc_trimmed) · [`ADC_MEDIAN`](#adc_median)
+    - [Comparação dos filtros](#comparação-dos-filtros)
     - [`usesFactoryCalibration()`](#metodo-origem)
-4. [Leitura imediata](#leitura-imediata)
+3. [Leitura imediata](#leitura-imediata)
     - [`read()`](#metodo-read)
     - [`readMilliVolts()`](#metodo-milivolts)
     - [`readDetails()`](#metodo-detalhes)
-5. [Interpretação do resultado](#interpretação-do-resultado)
+4. [Interpretação do resultado](#interpretação-do-resultado)
     - [`ES_Analog::Reading`](#es_analogreading)
-    - [`Reading::valid()`](#metodo-valid)
-    - [`Reading::inRange()`](#metodo-inrange)
+    - [`Reading::valid()`](#metodo-valid) · [`Reading::inRange()`](#metodo-inrange)
     - [Avisos em `flags`](#avisos-em-flags)
-6. [Leitura espaçada](#leitura-espaçada)
+5. [Leitura espaçada](#leitura-espaçada)
     - [`poll(batch, out)`](#metodo-poll)
     - [`Batch::reset()`](#metodo-reset)
-7. [Calibração por canal](#calibração-por-canal)
+6. [Calibração por canal](#calibração-por-canal)
     - [`ES_Analog::Point`](#es_analogpoint)
     - [`capturePoint(referenceMv, out)`](#metodo-captura)
-    - [`setCalibration(low, high)`](#metodo-calibracao-dois-pontos) · reta de dois pontos
-    - [`setCalibration(points, count)`](#metodo-calibracao-tabela) · tabela de 2 a 255 pontos
-    - [`hasCalibration()`](#metodo-ajuste-ativo)
-    - [`clearCalibration()`](#metodo-remover-ajuste)
-    - [Como validar e reutilizar o ajuste](#como-validar-e-reutilizar-o-ajuste)
-8. [Limites de uso](#limites-de-uso)
-9. [Exemplos](#exemplos)
-
-## Como incluir a classe
-
-Use a **ES32Lab 0.17.0** ou mais recente e instale a dependência `TFT_eSPI_ES32Lab`, mesmo que use apenas o Monitor Serial. Confira o [guia de instalação](../../README.md#instalação).
-
-Na Arduino IDE, abra **Arquivo → Exemplos → ES32Lab → Analog → Analog-Basic**. No VS Code com PlatformIO, copie o conteúdo do exemplo para `src/main.cpp` do projeto Arduino.
-
-O cabeçalho `ES32Lab.h` já inclui a classe `ES_Analog`. Comece pelo exemplo [Analog-Basic](../../examples/Analog/Analog-Basic/Analog-Basic.ino) ou copie o programa da [primeira leitura](#primeira-leitura).
-
-[Voltar ao índice](#índice)
+    - [`setCalibration(low, high)`](#metodo-calibracao-dois-pontos)
+    - [`setCalibration(points, count)`](#metodo-calibracao-tabela)
+    - [`hasCalibration()`](#metodo-ajuste-ativo) · [`clearCalibration()`](#metodo-remover-ajuste)
+    - [Validação e persistência](#como-validar-e-reutilizar-o-ajuste)
+7. [Limites de uso](#limites-de-uso)
+8. [Exemplos oficiais](#exemplos-oficiais)
 
 ---
 
-## Primeira leitura
+<a id="construtor-e-configuração"></a>
 
-**Antes de começar, mantenha o ADC em 12 bits.** Esse é o formato esperado pela classe. Confira se outra parte do programa altera a resolução.
-
-Com a ES32Lab desligada e sem câmera, coloque o jumper azul **POT1/P36/LDR** entre **POT1** e **P36**. Deixe P36 sem outros sinais conectados. Posicione o potenciômetro perto do centro. Grave o programa e abra o Monitor Serial em 115200 baud.
-
-```cpp
-#include <Arduino.h>
-#include <ES32Lab.h>
-
-ES_Analog sensor(P_POT1);
-
-void setup() {
-    Serial.begin(115200);
-    sensor.begin();
-}
-
-void loop() {
-    Serial.println(sensor.read());
-    delay(500);
-}
-```
-
-Gire POT1 devagar. A cada meio segundo, o Monitor Serial mostra uma contagem entre **0 e 4095**. O número 2048 corresponde aproximadamente ao meio da escala de contagens. Para saber a tensão no pino em milivolts, use [`readMilliVolts()`](#metodo-milivolts).
-
-**Apareceu 65535?** Esse número é `ES_Analog::INVALID`, um aviso de que a leitura está indisponível. Descarte-o antes de fazer contas. Confira se [`begin()`](#metodo-begin) retornou `true` e se o pino pertence ao ADC1. Consulte [`readDetails()`](#metodo-detalhes) para ver os avisos.
-
-Os próximos trechos usam o mesmo objeto `sensor`. Experimente uma opção de cada vez.
-
-[Voltar ao índice](#índice)
-
----
-
-## Construtor e configuração
+## Construtor
 
 <a id="metodo-construtor"></a>
 
-### `ES_Analog(pin)`
+### `ES_Analog(int pin)`
 
-Crie um objeto por entrada. O construtor guarda o número do pino sem acessar o hardware.
+Associa o objeto a uma entrada do ADC1. O construtor armazena o número do GPIO. A configuração do hardware ocorre em [`begin()`](#metodo-begin).
 
 #### Sintaxe
 
@@ -105,34 +67,36 @@ Crie um objeto por entrada. O construtor guarda o número do pino sem acessar o 
 explicit ES_Analog(int pin);
 ```
 
-#### Parâmetros
+#### Parâmetro
 
-**`pin`** é o número do GPIO ligado ao ADC1. Informe um inteiro de 32 a 39. Escolha um pino disponível no módulo e livre de outras fontes de sinal.
+`pin` é o número do GPIO, de **32 a 39**. A disponibilidade física depende do módulo e dos circuitos conectados à entrada. Um número fora desse intervalo faz `begin()` retornar `false`.
 
-#### Retorno
+| Identificador na ES32Lab | GPIO | Origem do sinal |
+|---|---:|---|
+| `P_POT1` | 36 | POT1 ou LDR, conforme o seletor |
+| `P_POT2` | 39 | POT2 ou termistor, conforme o seletor |
+| `P_VOLT` | 34 | Saída do divisor de tensão, quando conectado |
+| `P35` | 35 | Sinal analógico externo, com o pino disponível |
 
-O construtor não retorna valor. Um número fora de 32 a 39 fará `begin()` retornar `false`. Um número aceito ainda pode corresponder a um pino indisponível na placa.
+A tensão informada pela classe é a que chega ao GPIO. Em `P_VOLT`, por exemplo, o cálculo da tensão antes do divisor depende da relação entre os resistores.
 
-#### Exemplo
+#### Declaração de uma instância
 
 ```cpp
-ES_Analog sensor(P_POT1);
+ES_Analog sensor(P35);
 ```
 
-| Exemplo de objeto | Entrada na ES32Lab |
-|---|---|
-| `ES_Analog sensor(P_POT1);` | GPIO36, ligado a POT1 ou ao LDR conforme o jumper |
-| `ES_Analog secondSensor(P_POT2);` | GPIO39, ligado a POT2 ou ao termistor conforme o jumper |
-| `ES_Analog externalInput(P35);` | GPIO35, para um sinal externo compatível |
-| `ES_Analog voltageInput(P_VOLT);` | GPIO34, para a saída do divisor de tensão quando conectado |
+Os trechos de código a seguir utilizam essa declaração de `sensor`. Cada trecho ilustra o uso de um método.
 
-Confira a posição do jumper de cada entrada antes de ligar a placa. Em `P_VOLT`, a classe lê a tensão no pino, depois da divisão. Para calcular a tensão antes do divisor, use a relação entre os resistores do circuito.
+---
+
+## Configuração no `setup()`
 
 <a id="metodo-begin"></a>
 
 ### `begin()`
 
-Chame uma vez em `setup()`. O método verifica os parâmetros solicitados, prepara o conversor de calibração e solicita ao Arduino a configuração do pino e da atenuação máxima.
+Configura a entrada, a quantidade de amostras por leitura e o algoritmo que combina essas amostras. Cada objeto pode usar uma configuração diferente.
 
 #### Sintaxe
 
@@ -142,536 +106,429 @@ bool begin(size_t samples = 8, Filter filter = TRIMMED);
 
 #### Parâmetros
 
-| Parâmetro | Valores e efeito |
+| Parâmetro | Tipo | Padrão | Valores aceitos |
+|---|---|---|---|
+| `samples` | `size_t` | `8` | De 1 a 64 conversões por lote |
+| `filter` | `ES_Analog::Filter` | `ADC_TRIMMED` | `ADC_MEAN`, `ADC_TRIMMED` ou `ADC_MEDIAN` |
+
+Os dois argumentos são opcionais. Para definir o filtro, informe primeiro a quantidade de amostras. O segundo argumento aceita também os nomes qualificados `ES_Analog::MEAN`, `ES_Analog::TRIMMED` e `ES_Analog::MEDIAN`.
+
+| Chamada | Configuração efetiva |
 |---|---|
-| `samples` | De 1 a 64 amostras por resultado. O padrão é 8. Mais amostras aumentam o tempo de aquisição. |
-| `filter` | Define como combinar as amostras. O padrão é `ADC_TRIMMED`. |
+| `sensor.begin()` | 8 amostras com `ADC_TRIMMED`. A média considera 6 valores. |
+| `sensor.begin(16)` | 16 amostras com `ADC_TRIMMED`. A média considera 14 valores. |
+| `sensor.begin(16, ADC_MEAN)` | Média das 16 amostras. |
+| `sensor.begin(16, ADC_TRIMMED)` | Mesmo resultado de configuração que `sensor.begin(16)`. |
+| `sensor.begin(15, ADC_MEDIAN)` | Oitavo valor das 15 amostras em ordem crescente. |
 
-Os dois parâmetros são opcionais. Chamar `sensor.begin()` equivale a `sensor.begin(8, ADC_TRIMMED)`. Para mudar só a quantidade, use `sensor.begin(16)`. O filtro continua sendo `ADC_TRIMMED` e a média usa 14 das 16 amostras.
+> **Atenção à ordem dos argumentos.** Para usar a mediana com oito amostras, escreva `sensor.begin(8, ADC_MEDIAN)`. Uma chamada como `sensor.begin(ADC_MEDIAN)` pode compilar porque o C++ converte a constante em número. Nessa chamada, o valor 2 ocupa a posição de `samples` e o filtro continua sendo `ADC_TRIMMED`.
 
-| Filtro | Como calcula o resultado | Quando experimentar |
-|---|---|---|
-| `ADC_MEAN` | Soma todas as amostras e divide pela quantidade. | Para acompanhar um sinal estável, aproveitando todas as amostras. |
-| `ADC_TRIMMED` | Descarta uma ocorrência do menor valor e uma do maior. Calcula a média dos valores restantes. | Para reduzir o efeito de picos isolados. Com 8 amostras, usa 6 na média. |
-| `ADC_MEDIAN` | Calcula a mediana exata. Em ordem crescente, usa o valor central se a quantidade for ímpar ou a média dos dois centrais se for par. | Para reduzir a influência de vários valores extremos no mesmo lote. |
+#### Algoritmos de filtragem
 
-Com uma ou duas amostras, os três filtros usam todas. As médias são arredondadas para a contagem inteira mais próxima. Em caso de empate, o arredondamento é para cima. Por exemplo, a mediana de 90, 100, 101 e 300 é a média de 100 e 101, devolvida como **101**.
+Os filtros operam sobre as **contagens do lote atual**, antes da conversão em milivolts. Cada novo lote começa sem amostras do lote anterior. O resultado é inteiro. A classe arredonda para a contagem mais próxima e, em caso de empate, para cima.
 
-Os nomes globais `ADC_MEAN`, `ADC_TRIMMED` e `ADC_MEDIAN` são constantes do tipo `ES_Analog::Filter`. Equivalem, respectivamente, a `ES_Analog::MEAN`, `ES_Analog::TRIMMED` e `ES_Analog::MEDIAN`.
+##### `ADC_MEAN`
 
-#### Retorno
+**Média aritmética.** Soma as `N` contagens e divide o total por `N`. Cada amostra tem o mesmo peso, inclusive os valores extremos.
 
-Retorna `true` se o número do GPIO, a quantidade de amostras e o filtro forem aceitos e o conversor de calibração estiver pronto. Retorna `false` se essas verificações falharem, inclusive em alvo incompatível. A falha desativa a aquisição até que `begin()` tenha sucesso. Reconfigurar preserva o ajuste do usuário.
+**Quando utilizar.** É adequada para um sinal estável com pequenas oscilações distribuídas em torno do valor de interesse ou quando todas as variações devem contribuir para a média. Um pico de grande amplitude desloca o resultado proporcionalmente à sua intensidade.
 
-**Pré-condição de 12 bits** · `begin()` não força nem confirma a resolução. Quando a aquisição usa `analogRead()`, uma amostra de 10 bits varia de 0 a 1023 e, portanto, cabe em 0 a 4095. Ela pode passar sem `BAD_INPUT` e produzir uma tensão incorreta. Mantenha os 12 bits antes da inicialização e durante o uso.
+##### `ADC_TRIMMED`
 
-**Limite do diagnóstico** · O retorno `true` não confirma o funcionamento físico do GPIO, a aplicação correta da atenuação ou a ausência de falhas no ADC. Se a leitura parecer incoerente, confira a configuração, os jumpers e a resposta a um sinal conhecido.
+**Média com descarte dos extremos.** Para `N ≥ 3`, subtrai da soma uma ocorrência do menor valor e uma do maior. Divide o restante por `N − 2`. Se o mínimo ou o máximo se repetir, as demais ocorrências continuam no cálculo.
 
-#### Exemplo
+**Quando utilizar.** É o filtro padrão. Reduz a influência de um pico alto e de um pico baixo isolados, mantendo a média dos demais valores. Se o lote contiver vários picos do mesmo lado, alguns ainda participarão da média.
+
+##### `ADC_MEDIAN`
+
+**Mediana.** Considera as amostras em ordem crescente. Para uma quantidade ímpar, seleciona a contagem central. Para uma quantidade par, calcula a média das duas contagens centrais. Se elas forem 100 e 101, o resultado será 101.
+
+**Quando utilizar.** É útil quando ocorrem vários picos no mesmo lote e a maior parte das amostras permanece próxima do sinal de interesse. Um valor extremo pode aumentar muito sem alterar a mediana, desde que as posições centrais permaneçam iguais. A seleção desses valores exige mais processamento do que as duas médias.
+
+#### Comparação dos filtros
+
+Considere um lote com **16 amostras**, das quais 14 valem 1000, uma vale 1400 e outra vale 2200. A soma é 17600 contagens.
+
+| Filtro | Cálculo sobre o mesmo lote | Resultado de `read()` |
+|---|---|---:|
+| `ADC_MEAN` | `17600 ÷ 16` | 1100 |
+| `ADC_TRIMMED` | `(17600 − 1000 − 2200) ÷ 14`, com arredondamento | 1029 |
+| `ADC_MEDIAN` | A 8ª e a 9ª posições valem 1000. A média de ambas é 1000. | 1000 |
+
+O valor 1400 ainda influencia a média com descarte porque o filtro remove apenas um máximo. Se os picos forem parte do fenômeno medido, a média com descarte e a mediana podem ocultar essa variação. Os campos `minRaw` e `maxRaw` de [`readDetails()`](#metodo-detalhes) preservam os extremos anteriores à filtragem.
+
+**Quantidade de amostras.** Com uma amostra, os três filtros devolvem a própria contagem. Com duas, todos devolvem a média do par. Com três, `ADC_TRIMMED` e `ADC_MEDIAN` devolvem o mesmo valor central. Aumentar `samples` pode estabilizar a leitura, mas prolonga a aquisição e reduz a capacidade de acompanhar variações rápidas.
+
+#### Inicialização e retorno
+
+O método prepara a conversão de tensão e faz uma leitura de inicialização do GPIO, descartada antes de qualquer lote. Em seguida, solicita a atenuação `ADC_11db`. A aplicação deve manter o ADC na resolução de **12 bits**. O método não altera nem verifica a resolução global.
+
+- **`true`** indica que os parâmetros foram aceitos e que a conversão de tensão foi inicializada. O retorno não confirma a ligação elétrica, a resolução nem a aplicação da atenuação pelo hardware.
+- **`false`** indica pino inválido, quantidade ou filtro incompatível, alvo sem suporte ou falha ao preparar o conversor. As leituras ficam desativadas até uma nova chamada bem-sucedida.
+
+Uma nova chamada a `begin()` preserva a curva de calibração do usuário, inclusive em caso de falha. Se houver uma leitura espaçada em andamento, use [`batch.reset()`](#metodo-reset) antes de retomar a aquisição.
+
+#### Exemplo de configuração
 
 ```cpp
-sensor.begin(16, ADC_MEAN);
-// sensor.begin(16, ADC_TRIMMED);
-// sensor.begin(16, ADC_MEDIAN);
+ES_Analog secondSensor(P36);
+bool sensorReady = false;
+bool secondSensorReady = false;
+
+void setup() {
+    sensorReady = sensor.begin(16, ADC_MEAN);
+    secondSensorReady = secondSensor.begin(15, ADC_MEDIAN);
+}
 ```
 
-No `setup()`, substitua `sensor.begin();` pelo trecho acima. Deixe apenas uma das três linhas sem o comentário `//`. No exemplo [Analog-Filters](../../examples/Analog/Analog-Filters/Analog-Filters.ino), troque a linha ativa e compare os resultados com POT1 na mesma posição.
-
-**Por que os filtros dão resultados diferentes?** Imagine 16 amostras de um sinal que costuma ficar em 1000. Quatorze valem 1000 e as outras duas valem 1400 e 2200. O resultado de `read()` depende de quais valores entram no cálculo.
-
-| Filtro | O que acontece com essas 16 amostras | Resultado |
-|---|---|---:|
-| `ADC_MEAN` | A média inclui os dois picos. | 1100 |
-| `ADC_TRIMMED` | Saem um 1000 e o 2200. O 1400 continua entre os 14 valores usados. | 1029 |
-| `ADC_MEDIAN` | Os dois valores centrais em ordem crescente são 1000. | 1000 |
-
-Esse exemplo usa números fictícios. Se os picos fizerem parte do sinal que você quer medir, descartá-los pode esconder uma mudança real.
+Nesse caso, a entrada P35 usa a média de 16 amostras e P36 usa a mediana de 15 amostras. Cada retorno permite verificar a inicialização da respectiva entrada de forma independente.
 
 <a id="metodo-origem"></a>
 
 ### `usesFactoryCalibration()`
 
-Consulte depois de um `begin()` bem-sucedido para saber de onde vêm os parâmetros de conversão. O exemplo abaixo substitui a linha `sensor.begin();` no `setup()` da primeira leitura.
-
-#### Sintaxe
+Identifica a origem dos parâmetros que o driver utiliza para converter contagens em milivolts.
 
 ```cpp
 bool usesFactoryCalibration() const;
 ```
 
-#### Parâmetros
+O método não recebe parâmetros.
 
-Nenhum.
+**Retorno.** Devolve `true` após uma inicialização bem-sucedida com os dados individuais gravados no chip. Retorna `false` quando o driver usa a referência nominal de **1100 mV**, antes de `begin()` ou após uma falha de inicialização.
 
-#### Retorno
-
-Retorna `true` quando o driver usa parâmetros individuais gravados no chip. Retorna `false` com a referência nominal de 1100 mV, antes do início ou após uma falha de inicialização.
-
-#### Exemplo
-
-```cpp
-if (sensor.begin() && !sensor.usesFactoryCalibration()) Serial.println("Referência nominal");
-```
-
-Com a referência nominal, o aviso `DEFAULT_VREF` informa essa condição. A existência de uma curva do usuário é consultada separadamente em `hasCalibration()`.
+Consulte o método após confirmar o retorno de `begin()`. A existência de uma curva adicional criada pela aplicação é indicada separadamente por [`hasCalibration()`](#metodo-ajuste-ativo).
 
 [Voltar ao índice](#índice)
 
 ---
 
-## Leitura imediata
+## Métodos da Classe
+
+### Leitura imediata
+
+Cada chamada aos três métodos abaixo adquire um lote completo antes de retornar. Duas chamadas consecutivas usam amostras diferentes. Para associar contagem e tensão ao mesmo lote, conserve o resultado de uma única chamada a `readDetails()`.
+
+| Método | Tipo de retorno | Informação |
+|---|---|---|
+| [`read()`](#metodo-read) | `uint16_t` | Contagem filtrada |
+| [`readMilliVolts()`](#metodo-milivolts) | `uint16_t` | Tensão final no GPIO |
+| [`readDetails()`](#metodo-detalhes) | `ES_Analog::Reading` | Contagem, extremos, tensões e avisos do mesmo lote |
+
+A constante `ES_Analog::INVALID` vale **65535** (`0xFFFF`). Indica que o valor solicitado está indisponível. Verifique esse marcador antes de utilizar um resultado numérico em cálculos.
 
 <a id="metodo-read"></a>
 
-### `read()`
-
-Coleta as amostras em sequência e devolve a contagem filtrada. Use para acompanhar a posição de um potenciômetro ou comparar níveis. O valor permanece na escala do ADC. A calibração em milivolts não altera a contagem.
-
-#### Sintaxe
+#### `read()`
 
 ```cpp
 uint16_t read() const;
 ```
 
-#### Parâmetros
+O método não recebe parâmetros.
 
-Nenhum.
+**Retorno.** Devolve a contagem filtrada de **0 a 4095** ou `INVALID` se a aquisição falhar.
 
-#### Retorno
-
-Retorna uma contagem de **0 a 4095** ou `INVALID` se detectar falha na aquisição. As contagens 0 e 4095 são resultados possíveis e, sozinhas, não identificam o motivo de atingir o extremo.
-
-#### Exemplo
-
-```cpp
-const uint16_t rawCount = sensor.read();
-if (rawCount != ES_Analog::INVALID) Serial.println(rawCount);
-```
-
-A chamada aguarda a coleta do lote inteiro. Para executar outras tarefas entre as amostras, use [`poll()`](#metodo-poll).
+O método evita a conversão para milivolts. A calibração de tensão do usuário não modifica a contagem. Os extremos 0 e 4095 são resultados possíveis e podem indicar recorte. Para identificar se **alguma** amostra atingiu um extremo, consulte `CLIPPED` em `readDetails()`.
 
 <a id="metodo-milivolts"></a>
 
-### `readMilliVolts()`
-
-Coleta outro lote, converte para mV e aplica a curva do usuário, quando ativa. Use apenas quando puder dispensar os avisos.
-
-#### Sintaxe
+#### `readMilliVolts()`
 
 ```cpp
 uint16_t readMilliVolts() const;
 ```
 
-#### Parâmetros
+O método não recebe parâmetros.
 
-Nenhum.
+**Retorno.** Devolve a tensão final entre 0 e 3300 mV, já corrigida pela curva do usuário quando ativa.
 
-#### Retorno
-
-Retorna de **0 a 3300 mV** ou `INVALID` se houver erro detectado na aquisição ou conversão, se a contagem filtrada atingir um extremo ou se a curva não cobrir a leitura.
-
-#### Exemplo
-
-```cpp
-const uint16_t milliVolts = sensor.readMilliVolts();
-if (milliVolts != ES_Analog::INVALID) Serial.println(milliVolts / 1000.0f, 3);
-```
-
-O exemplo divide o valor por 1000 e mostra a tensão em volts com três casas decimais. Este atalho pode fornecer um número fora da faixa recomendada. Chamar `read()` e depois `readMilliVolts()` produz dois lotes diferentes. Veja [Analog-MilliVolts](../../examples/Analog/Analog-MilliVolts/Analog-MilliVolts.ino).
+Retorna `INVALID` em caso de falha de aquisição ou conversão, contagem filtrada igual a 0 ou 4095, ou tensão original fora da curva ativa. Uma tensão numérica pode estar fora da faixa recomendada. Se a aplicação precisar validar a faixa, use `readDetails()` e consulte [`inRange()`](#metodo-inrange).
 
 <a id="metodo-detalhes"></a>
 
-### `readDetails()`
-
-Coleta um lote completo em sequência. A chamada aguarda a aquisição. Use este método para comparar a contagem, a tensão e os avisos do mesmo lote.
-
-#### Sintaxe
+#### `readDetails()`
 
 ```cpp
 Reading readDetails() const;
 ```
 
-#### Parâmetros
+O método não recebe parâmetros.
 
-Nenhum.
-
-#### Retorno
-
-Retorna um `ES_Analog::Reading`. Confira `reading.inRange()` antes de usar a tensão. O código `ES_Analog::INVALID` vale 65535 e representa um campo numérico indisponível. Descarte-o antes de fazer contas.
-
-#### Exemplo
+**Retorno.** Devolve um objeto `ES_Analog::Reading` preenchido a partir de um único lote. O objeto também informa falhas. Um erro de conversão pode deixar a contagem disponível e as tensões inválidas.
 
 ```cpp
-const ES_Analog::Reading reading = sensor.readDetails();
-if (reading.inRange()) {
-    Serial.printf("ADC=%u   %u mV\n", unsigned(reading.raw), unsigned(reading.milliVolts));
+const ES_Analog::Reading result = sensor.readDetails();
+if (result.inRange()) {
+    Serial.printf("ADC = %u, tensão = %u mV\n",
+                  unsigned(result.raw), unsigned(result.milliVolts));
 } else {
-    Serial.printf("Confira a entrada   flags=0x%02X\n", unsigned(reading.flags));
+    Serial.printf("Avisos = 0x%02X\n", unsigned(result.flags));
 }
 ```
 
-Se aparecer `1520 mV`, a tensão estimada no pino é de **1,52 V**. Se aparecer `flags=0x04`, a estimativa ultrapassou a faixa recomendada. Veja os [avisos em `flags`](#avisos-em-flags) e o exemplo [Analog-Reading](../../examples/Analog/Analog-Reading/Analog-Reading.ino).
 
 [Voltar ao índice](#índice)
 
 ---
 
-## Interpretação do resultado
+### Interpretação do resultado
 
-### `ES_Analog::Reading`
+#### `ES_Analog::Reading`
 
-| Campo | Significado |
-|---|---|
-| `raw` | Contagem filtrada de 0 a 4095 |
-| `minRaw`, `maxRaw` | Menor e maior amostra antes do filtro, em contagens de 0 a 4095 |
-| `factoryMilliVolts` | Estimativa original do driver em mV, antes do ajuste do usuário. Pode usar a referência nominal de 1100 mV |
-| `milliVolts` | Tensão final em mV. Sem ajuste, coincide com a estimativa do driver |
-| `flags` | Conjunto de avisos e erros. Zero indica ausência de avisos |
+Estrutura devolvida por `readDetails()` e preenchida por `poll()`. Todos os campos se referem ao mesmo lote.
 
-Um `Reading` recém-criado começa com `BAD_INPUT` e os demais campos em `INVALID`. Após uma aquisição bem-sucedida, `reading.maxRaw - reading.minRaw` mostra a variação entre os extremos, inclusive se o filtro os descartou.
+| Campo | Tipo | Significado |
+|---|---|---|
+| `raw` | `uint16_t` | Contagem após a filtragem |
+| `minRaw` | `uint16_t` | Menor contagem antes da filtragem |
+| `maxRaw` | `uint16_t` | Maior contagem antes da filtragem |
+| `factoryMilliVolts` | `uint16_t` | Estimativa original do driver em mV, inclusive quando ele utiliza a referência nominal |
+| `milliVolts` | `uint16_t` | Tensão final em mV. Sem ajuste do usuário, coincide com `factoryMilliVolts`. |
+| `flags` | `uint8_t` | Conjunto de avisos combinados por bits |
 
-Nos exemplos de `Reading`, `reading` é o resultado de `sensor.readDetails()`.
+Uma estrutura recém-criada começa com `BAD_INPUT` e os cinco campos numéricos de medição em `INVALID`. Quando `raw` está disponível, a diferença `maxRaw - minRaw` fornece a amplitude das contagens observadas no lote, inclusive das amostras que o filtro descartou.
 
 <a id="metodo-valid"></a>
 
-### `Reading::valid()`
-
-Consulte um resultado de `readDetails()` ou um lote concluído por `poll()` para saber se existe uma tensão final numérica.
-
-#### Sintaxe
+#### `Reading::valid()`
 
 ```cpp
 bool valid() const;
 ```
 
-#### Parâmetros
+O método não recebe parâmetros.
 
-Nenhum.
-
-#### Retorno
-
-Retorna `true` se `milliVolts` for diferente de `INVALID` e `false` caso contrário. Um valor numérico ainda pode ter avisos de faixa ou recorte.
-
-#### Exemplo
-
-```cpp
-const ES_Analog::Reading reading = sensor.readDetails();
-if (!reading.valid()) Serial.println("Tensão indisponível");
-```
+**Retorno.** Devolve `true` quando `milliVolts` contém um valor diferente de `ES_Analog::INVALID` e `false` nos demais casos. O teste verifica apenas a disponibilidade da tensão final, que ainda pode ter avisos de faixa ou recorte.
 
 <a id="metodo-inrange"></a>
 
-### `Reading::inRange()`
-
-Faça esta verificação antes de usar a tensão no projeto.
-
-#### Sintaxe
+#### `Reading::inRange()`
 
 ```cpp
 bool inRange() const;
 ```
 
-#### Parâmetros
+O método não recebe parâmetros.
 
-Nenhum.
+**Retorno.** Devolve `true` quando há tensão final disponível e os avisos `LOW_RANGE`, `HIGH_RANGE` e `CLIPPED` estão ausentes. Nos demais casos devolve `false`. A verificação considera a tensão **antes da correção do usuário**, de 150 a 2450 mV inclusive, e os extremos de todas as amostras.
 
-#### Retorno
+| Condição observada | `valid()` | `inRange()` |
+|---|:---:|:---:|
+| Tensão disponível dentro da faixa, sem recorte | `true` | `true` |
+| Apenas o aviso `DEFAULT_VREF`, com tensão disponível | `true` | `true` |
+| Tensão disponível, mas uma amostra atingiu 4095 e foi descartada pelo filtro | `true` | `false` |
+| Tensão disponível, mas a estimativa original ficou abaixo de 150 mV | `true` | `false` |
+| Contagem filtrada igual a 0 ou 4095, falha na conversão ou valor fora da curva ativa | `false` | `false` |
 
-Retorna `true` quando há tensão final disponível, a estimativa do driver está entre **150 e 2450 mV**, inclusive, e nenhuma amostra chegou a 0 ou 4095. Retorna `false` nos demais casos. A verificação de faixa usa a estimativa anterior à correção do usuário.
+Ambos os métodos consultam a estrutura existente sem realizar outra aquisição.
 
-#### Exemplo
+#### Avisos em `flags`
 
-```cpp
-const ES_Analog::Reading reading = sensor.readDetails();
-if (reading.valid() && !reading.inRange()) Serial.println("Há um valor, mas confira os avisos.");
-```
-
-Uma amostra em 4095 pode ser descartada pelo filtro e ainda gerar `CLIPPED`. Assim, uma leitura pode passar em `valid()` e falhar em `inRange()`.
-
-### Avisos em `flags`
-
-| Bit | Nome | Como interpretar |
+| Máscara | Constante de `ES_Analog` | Condição e efeito |
 |---|---|---|
-| `0x01` | `BAD_INPUT` | Estado inicial, ausência de `begin()` válido, falha detectada no mapeamento do canal ou amostra fora de 0 a 4095. Não verifica a resolução. |
-| `0x02` | `LOW_RANGE` | Estimativa original do driver abaixo de 150 mV ou contagem filtrada igual a 0. |
-| `0x04` | `HIGH_RANGE` | Estimativa original do driver acima de 2450 mV ou contagem filtrada igual a 4095. |
-| `0x08` | `CLIPPED` | Alguma amostra atingiu 0 ou 4095. Se a contagem filtrada atingir um extremo, as duas tensões ficam indisponíveis. |
-| `0x10` | `OUTSIDE_CAL` | A estimativa original está fora da curva. `milliVolts` fica indisponível. |
-| `0x20` | `DEFAULT_VREF` | O driver usa a referência nominal. Sozinho, esse aviso permite `inRange()` verdadeiro. |
-| `0x40` | `CAL_ERROR` | O driver falhou ao converter para mV ou produziu um valor fora de 0 a 3300 mV. |
+| `0x01` | `BAD_INPUT` | Estado inicial, falta de inicialização válida, erro no mapeamento do canal ou amostra fora de 0 a 4095. A contagem e as tensões ficam indisponíveis. |
+| `0x02` | `LOW_RANGE` | Estimativa original abaixo de 150 mV ou contagem filtrada igual a 0. |
+| `0x04` | `HIGH_RANGE` | Estimativa original acima de 2450 mV ou contagem filtrada igual a 4095. |
+| `0x08` | `CLIPPED` | Pelo menos uma amostra atingiu 0 ou 4095. Se a própria contagem filtrada atingir um extremo, as duas tensões ficam indisponíveis. |
+| `0x10` | `OUTSIDE_CAL` | A estimativa original ficou fora do intervalo da curva ativa. `factoryMilliVolts` permanece disponível e `milliVolts` recebe `INVALID`. |
+| `0x20` | `DEFAULT_VREF` | O driver usou a referência nominal de 1100 mV. Esse aviso, isoladamente, permite uma leitura válida dentro da faixa. |
+| `0x40` | `CAL_ERROR` | O driver não conseguiu converter a contagem ou produziu um valor fora de 0 a 3300 mV. As duas tensões ficam indisponíveis. |
 
-**Uma contagem zero ou o aviso `CLIPPED`, por si só, não revela a causa do problema.** O código zero pode corresponder a mais de uma tensão muito baixa. Confira a fonte, o GND, a posição do jumper e a resolução antes de interpretar o resultado. Um zero em `flags` significa apenas que nenhum aviso foi sinalizado.
-
-Os bits se combinam. Por exemplo, `0x0C` reúne `HIGH_RANGE` e `CLIPPED`. Teste um bit com `&` para encontrá-lo mesmo que haja outros avisos.
+Os bits podem aparecer em conjunto. Por exemplo, `0x0C` combina `HIGH_RANGE` e `CLIPPED`. Para testar um aviso específico mesmo na presença de outros, use a operação bit a bit `&`.
 
 ```cpp
-if (reading.flags & ES_Analog::CLIPPED) Serial.println("Amostra no limite do ADC");
+const auto result = sensor.readDetails();
+const bool clipped = (result.flags & ES_Analog::CLIPPED) != 0;
 ```
+
+Um valor zero de `flags` indica ausência dos avisos previstos pela classe. A resolução incorreta do ADC pode passar despercebida, pois as contagens de uma leitura de 10 bits também cabem no intervalo de 0 a 4095.
 
 [Voltar ao índice](#índice)
 
 ---
 
-## Leitura espaçada
+### Leitura espaçada
 
 <a id="metodo-poll"></a>
 
-### `poll(batch, out)`
+#### `poll(Batch &batch, Reading &out)`
 
-Intercale a aquisição com outras tarefas do `loop()`. Cada chamada coleta no máximo uma amostra. O programa escolhe o intervalo entre chamadas. Os três filtros de [`begin()`](#metodo-begin) funcionam com `poll()`.
-
-#### Sintaxe
+Distribui a aquisição de um lote entre chamadas sucessivas. Cada chamada coleta **no máximo uma amostra**. A aplicação determina o intervalo entre elas. O método aceita os mesmos três filtros de [`begin()`](#metodo-begin).
 
 ```cpp
 bool poll(Batch &batch, Reading &out) const;
 ```
 
-#### Parâmetros
+**Parâmetros**
 
-| Parâmetro obrigatório | Uso |
+| Parâmetro | Função |
 |---|---|
-| `batch` | Um `ES_Analog::Batch` por entrada. Conserva entre chamadas os dados necessários ao filtro. Declare-o como global ou `static`. |
-| `out` | Um `ES_Analog::Reading` que recebe o resultado completo ou o erro. |
+| `batch` | Referência ao acumulador `ES_Analog::Batch`. Mantenha um por entrada, com duração suficiente para atravessar todas as chamadas do lote. |
+| `out` | Referência a um `ES_Analog::Reading` que recebe o resultado quando a aquisição termina ou falha. |
 
-#### Retorno
+**Retorno**
 
-Retorna `false` enquanto o lote está incompleto e mantém `out` intacto. Retorna `true` quando entrega um novo resultado, inclusive em caso de erro. Confira `out.inRange()`. O próximo lote começa automaticamente.
+- `false` indica que ainda faltam amostras. O conteúdo de `out` permanece inalterado.
+- `true` indica que `out` recebeu um resultado. Uma falha pode encerrar o lote antes da última amostra prevista. Consulte `out.inRange()` ou examine `out.flags` para interpretar o resultado.
 
-#### Exemplo
+Após a entrega, a chamada seguinte inicia outro lote. Com 16 amostras separadas por 500 µs, decorrem 15 intervalos, ou 7,5 ms, entre a primeira e a última coleta, se a aplicação mantiver essa cadência. O próprio `poll()` não agenda as chamadas.
 
-No programa da [primeira leitura](#primeira-leitura), mantenha tudo até a linha `ES_Analog sensor(P_POT1);`, inclusive. Substitua o restante pelo trecho abaixo.
+**Uso em uma função periódica**
 
 ```cpp
-ES_Analog::Batch batch;
-ES_Analog::Reading reading;
-ES_TimeInterval sampleTimer;
-ES_TimeInterval printTimer;
-bool ready = false;
+void sampleInput() {
+    static ES_Analog::Batch batch;
+    ES_Analog::Reading result;
+    if (!sensor.poll(batch, result)) return;
 
-void setup() {
-    Serial.begin(115200);
-    ready = sensor.begin(16);
-    if (!ready) Serial.println("Falha ao iniciar o ADC1.");
-}
-
-void loop() {
-    if (ready && sampleTimer.intervalMicros(500)) {
-        if (sensor.poll(batch, reading) && printTimer.intervalMillis(250)) {
-            if (reading.inRange()) {
-                Serial.printf("Tensão no pino = %u mV\n", unsigned(reading.milliVolts));
-            } else {
-                Serial.printf("Avisos do ADC (flags) = 0x%02X\n", unsigned(reading.flags));
-            }
-        }
+    if (result.inRange()) {
+        Serial.printf("Tensão = %u mV\n", unsigned(result.milliVolts));
+    } else {
+        Serial.printf("Avisos = 0x%02X\n", unsigned(result.flags));
     }
-    // Other short tasks can run here. | Outras tarefas curtas podem rodar aqui.
 }
 ```
 
-Com 16 amostras, há 15 intervalos de 500 µs, cerca de 7,5 ms entre a primeira e a última conversão. Outras tarefas podem aumentar esse tempo. O Monitor Serial recebe atualizações aproximadamente a cada 250 ms. A saída `Tensão no pino = 1520 mV` indica 1,52 V. Em `Avisos do ADC (flags) = 0x04`, o código hexadecimal indica `HIGH_RANGE`. Consulte a [tabela de avisos](#avisos-em-flags) e o exemplo [Analog-SpacedSampling](../../examples/Analog/Analog-SpacedSampling/Analog-SpacedSampling.ino).
+O acumulador é `static` para preservar as amostras entre chamadas. A variável `result` pode ser local porque só é consultada após `poll()` retornar `true`. Com 16 amostras por lote, a função entrega um resultado a cada 16 chamadas bem-sucedidas.
 
 <a id="metodo-reset"></a>
 
-### `Batch::reset()`
-
-Descarte um lote parcial quando mudar a fonte do sinal ou a configuração durante a coleta.
-
-#### Sintaxe
+#### `Batch::reset()`
 
 ```cpp
 void reset();
 ```
 
-#### Parâmetros
+Descarta as amostras parciais do acumulador. A próxima chamada a `poll()` inicia um novo lote. O método não recebe parâmetros e não retorna valor. A configuração da entrada, a calibração e os resultados já entregues permanecem intactos.
 
-Nenhum.
-
-#### Retorno
-
-Sem retorno (`void`). Pode ser chamado com o lote vazio. A próxima chamada a `poll()` começa uma nova aquisição. O último `Reading` e a curva permanecem intactos.
-
-#### Exemplo
-
-```cpp
-batch.reset();
-```
-
-Use o objeto `batch` do exemplo de [`poll()`](#metodo-poll). Ao reconfigurar o filtro ou a quantidade de amostras com `begin()`, chame `batch.reset()` antes de retomar a coleta.
+`poll()` reinicia automaticamente um lote parcial se detectar mudança de pino, quantidade de amostras ou filtro. Ao trocar a fonte de sinal, substituir a calibração ou repetir `begin()` com a mesma configuração, chame `batch.reset()` para iniciar uma aquisição independente.
 
 [Voltar ao índice](#índice)
 
 ---
 
-## Calibração por canal
+### Calibração por canal
 
-O driver já fornece uma estimativa sem instrumento externo. O ajuste opcional modifica a tensão de `readMilliVolts()` e o campo `milliVolts` de `readDetails()` e `poll()`. A contagem retornada por `read()` permanece igual para as mesmas amostras.
+A calibração do usuário associa a **estimativa original** de tensão a um **valor de referência** conhecido no mesmo GPIO. A classe aplica a correção após a conversão em milivolts. Os campos `raw`, `minRaw`, `maxRaw` e `factoryMilliVolts` preservam os valores anteriores à correção.
 
-Para verificar a exatidão, compare a estimativa original do driver com uma tensão conhecida **no mesmo pino e no mesmo GND**. Se houver um desvio repetível, comece com dois pontos bem separados que cubram a faixa de interesse.
+#### `ES_Analog::Point`
 
-### `ES_Analog::Point`
+| Campo | Tipo | Significado |
+|---|---|---|
+| `measuredMv` | `uint16_t` | Estimativa do driver, obtida em `factoryMilliVolts` |
+| `referenceMv` | `uint16_t` | Tensão de referência no mesmo pino, em milivolts |
 
-Cada ponto é um par `{measuredMv, referenceMv}` de inteiros em mV. O primeiro valor vem de `factoryMilliVolts`, a estimativa original do driver. O segundo vem da referência externa para o mesmo sinal estável. Por exemplo, `{410, 400}` indica que o driver estimou 410 mV e o multímetro indicou 400 mV.
-
-**Todos os números de calibração abaixo são fictícios.** Substitua-os pelos valores do seu canal.
+A ordem de inicialização é `{measuredMv, referenceMv}`. O par `{410, 400}` associa uma estimativa de 410 mV a uma referência de 400 mV. Os valores numéricos desta seção são ilustrativos. Os pontos reais dependem da entrada e do circuito.
 
 <a id="metodo-captura"></a>
 
-### `capturePoint(referenceMv, out)`
+#### `capturePoint(uint16_t referenceMv, Point &out)`
 
-Obtenha um par sem digitar a leitura do ADC. O método coleta um novo lote usando a estimativa original do driver, mesmo quando já existe uma curva ativa.
-
-#### Sintaxe
+Obtém um novo lote para formar um ponto de calibração a partir de um sinal estável.
 
 ```cpp
 bool capturePoint(uint16_t referenceMv, Point &out) const;
 ```
 
-#### Parâmetros
+**Parâmetros**
 
-- **`referenceMv`** recebe a tensão conhecida no pino, em mV inteiros de 150 a 2450.
-- **`out`** recebe uma variável `ES_Analog::Point` para guardar o par. Ambos os argumentos são obrigatórios.
+- `referenceMv` é a tensão de referência no pino, de **150 a 2450 mV**, inclusive.
+- `out` recebe o par formado pela estimativa original do driver e pela referência informada.
 
-#### Retorno
+**Retorno.** Devolve `true` quando o ponto é válido. Retorna `false` e preserva `out` se a referência ou a tensão original estiver fora da faixa, se houver recorte ou se a aquisição ou conversão falhar.
 
-Retorna `true` ao preencher o par. Retorna `false` e preserva `out` se a referência ou a estimativa original sair da faixa, se houver recorte ou se a leitura falhar. A captura não ativa nem altera uma curva.
-
-#### Exemplo
+O método não instala o ponto. A curva anterior continua ativa. Mesmo que a estimativa esteja fora dessa curva, a captura pode ter sucesso porque utiliza `factoryMilliVolts`.
 
 ```cpp
 ES_Analog::Point lowPoint;
-if (sensor.capturePoint(400, lowPoint)) Serial.println(lowPoint.measuredMv);
+const bool captured = sensor.capturePoint(400, lowPoint);
 ```
-
-Use `400` somente quando a referência indicar 400 mV. Mude a tensão e espere estabilizar antes de registrar o ponto superior. O [assistente serial](../../examples/Analog/Analog-CalibrationAssistant/Analog-CalibrationAssistant.ino) ajuda a obter os dois pares. Para usá-los em [Analog-TwoPointCalibration](../../examples/Analog/Analog-TwoPointCalibration/Analog-TwoPointCalibration.ino), substitua `lowPoint` e `highPoint` e defina `applyCalibration = true`.
 
 <a id="metodo-calibracao-dois-pontos"></a>
 
-### `setCalibration(low, high)`
+#### `setCalibration(Point low, Point high)`
 
-Ajuste uma reta entre dois níveis de tensão. A classe copia os dois pares para o próprio objeto.
-
-#### Sintaxe
+Define uma reta de correção entre dois pontos. É indicada quando o desvio de tensão pode ser representado por uma mudança de ganho e de deslocamento ao longo da faixa de interesse.
 
 ```cpp
 bool setCalibration(Point low, Point high);
 ```
 
-#### Parâmetros
+**Parâmetros.** `low` e `high` representam os limites inferior e superior. As duas coordenadas de cada ponto devem estar entre **0 e 3300 mV**. Tanto `measuredMv` quanto `referenceMv` de `high` devem ser estritamente maiores que os de `low`.
 
-- **`low`** é o ponto inferior, com a estimativa original e a referência em mV.
-- **`high`** é o ponto superior. Os dois campos precisam ser maiores que os respectivos campos de `low`.
-
-Os dois argumentos são obrigatórios. Cada coordenada deve estar entre **0 e 3300 mV**.
-
-#### Retorno
-
-Retorna `true` ao ativar a reta. Retorna `false` se um par for inválido e preserva a curva anterior.
-
-#### Exemplo
+**Retorno.** Devolve `true` após copiar os dois pontos para o objeto. Retorna `false` se a validação falhar e mantém o ajuste anterior. Como os dois pontos são copiados, as variáveis de origem podem sair de escopo.
 
 ```cpp
-const ES_Analog::Point lowPoint = {410, 400};
-const ES_Analog::Point highPoint = {2225, 2200};
-if (!sensor.setCalibration(lowPoint, highPoint)) Serial.println("Confira os dois pontos");
+const ES_Analog::Point low  = {410, 400};
+const ES_Analog::Point high = {2225, 2200};
+const bool applied = sensor.setCalibration(low, high);
 ```
 
-Com esses pares, uma estimativa original do driver de 410 mV passa a 400 mV. A classe interpola os valores intermediários e arredonda para o mV mais próximo. Se a estimativa original ficar abaixo de 410 ou acima de 2225 mV, a classe sinaliza `OUTSIDE_CAL` e deixa a tensão final em `INVALID`.
+**Cálculo.** Para uma estimativa original `x` entre `x₁` e `x₂`, a classe interpola os dois pares `(x₁, y₁)` e `(x₂, y₂)`. O resultado em milivolts é arredondado ao inteiro mais próximo, com empates para cima.
+
+```text
+y = y₁ + (x − x₁) × (y₂ − y₁) / (x₂ − x₁)
+```
+
+Com os pontos acima, uma estimativa original de 1015 mV resulta em 1000 mV. Os limites são inclusivos. Fora deles, a classe sinaliza `OUTSIDE_CAL` e devolve `INVALID` para a tensão final, sem extrapolar a reta.
 
 <a id="metodo-calibracao-tabela"></a>
 
-### `setCalibration(points, count)`
+#### `setCalibration(const Point *points, size_t count)`
 
-Use uma tabela quando os desvios intermediários justificarem mais de uma reta.
-
-#### Sintaxe
+Aplica uma correção linear por trechos. É indicada quando o desvio muda ao longo da faixa e uma única reta não representa adequadamente as medições.
 
 ```cpp
 bool setCalibration(const Point *points, size_t count);
 ```
 
-#### Parâmetros
+**Parâmetros**
 
-- **`points`** aponta para a tabela de pares. Cada coluna deve crescer estritamente e conter valores entre **0 e 3300 mV**.
-- **`count`** informa o número real de pontos da tabela, de **2 a 255**. Ambos os argumentos são obrigatórios.
+- `points` aponta para o primeiro elemento de uma tabela de `ES_Analog::Point`. O ponteiro deve ser válido.
+- `count` é a quantidade de pontos, de **2 a 255**. As duas colunas devem crescer estritamente, sem repetições e com valores entre 0 e 3300 mV.
 
-**Confira o tamanho da tabela.** A classe verifica se `count` está entre 2 e 255, mas não tem como descobrir quantos elementos existem no vetor. Um valor maior que o tamanho real pode causar leitura fora dos limites. Calcule `count` com `sizeof` onde o vetor foi declarado, como no exemplo abaixo.
+**Retorno.** Devolve `true` se a tabela for aceita. Retorna `false` para ponteiro nulo, quantidade inválida ou pontos que não atendam às condições. Uma tentativa rejeitada preserva a calibração anterior.
 
-#### Retorno
-
-Retorna `true` ao ativar a tabela. Ponteiro nulo, quantidade fora da faixa ou coordenadas inválidas, repetidas ou fora de ordem fazem o método retornar `false` sem alterar o ajuste anterior.
-
-Com dois pontos, a classe copia os pares. Com três ou mais, guarda apenas o **endereço da tabela**. Mantenha a tabela disponível e inalterada durante todo o uso. A declaração `static const` do exemplo atende a esse requisito.
-
-#### Exemplo
+**Tempo de vida da tabela.** Com dois pontos, a classe copia os valores. Com três ou mais, guarda o endereço da tabela. Mantenha o vetor acessível e inalterado durante todo o uso da curva. Uma declaração `static const` atende a esse requisito.
 
 ```cpp
 static const ES_Analog::Point points[] = {
     {410, 400}, {1210, 1200}, {2225, 2200}
 };
 const size_t count = sizeof(points) / sizeof(points[0]);
-if (!sensor.setCalibration(points, count)) Serial.println("Tabela rejeitada");
+const bool applied = sensor.setCalibration(points, count);
 ```
 
-Uma estimativa de 810 mV fica no meio do primeiro trecho e produz 800 mV. A classe interpola entre os pontos vizinhos e não extrapola além da tabela.
+Para cada leitura, a classe localiza os dois pontos vizinhos da estimativa original e aplica a mesma interpolação da versão de dois pontos. No primeiro trecho da tabela acima, 810 mV correspondem a 800 mV. Valores inferiores à primeira coordenada `measuredMv` ou superiores à última geram `OUTSIDE_CAL`.
 
 <a id="metodo-ajuste-ativo"></a>
 
-### `hasCalibration()`
-
-Consulte se há um ajuste adicional do usuário.
-
-#### Sintaxe
+#### `hasCalibration()`
 
 ```cpp
 bool hasCalibration() const;
 ```
 
-#### Parâmetros
+O método não recebe parâmetros.
 
-Nenhum.
-
-#### Retorno
-
-Retorna `true` com uma reta ou tabela ativa e `false` inicialmente ou depois de removê-la. O resultado independe de `usesFactoryCalibration()`. Ambos podem ser verdadeiros.
-
-#### Exemplo
-
-```cpp
-if (sensor.hasCalibration()) Serial.println("Ajuste do usuário ativo");
-```
+**Retorno.** Devolve `true` se houver uma reta ou tabela de calibração ativa no objeto e `false` em caso contrário. Essa condição independe da referência identificada por [`usesFactoryCalibration()`](#metodo-origem). Uma curva pode estar armazenada mesmo com a aquisição desativada.
 
 <a id="metodo-remover-ajuste"></a>
 
-### `clearCalibration()`
-
-Volte à estimativa do driver. Pode ser chamado mesmo sem uma curva ativa.
-
-#### Sintaxe
+#### `clearCalibration()`
 
 ```cpp
 void clearCalibration();
 ```
 
-#### Parâmetros
+Remove a correção do usuário e libera a referência à tabela externa, sem alterar seu conteúdo. Não recebe parâmetros nem retorna valor. O pino, o filtro, a quantidade de amostras e a conversão do driver permanecem configurados. Nas próximas conversões bem-sucedidas, `milliVolts` e `factoryMilliVolts` terão o mesmo valor.
 
-Nenhum.
+#### Como validar e reutilizar o ajuste
 
-#### Retorno
+Compare `factoryMilliVolts` e `milliVolts` do mesmo lote com uma referência independente, em tensões intermediárias que não participaram da calibração. A referência deve ser medida no mesmo pino e em relação ao mesmo GND. Verifique novamente os pontos quando alterar a placa, a entrada ou o circuito.
 
-Sem retorno (`void`). Na próxima leitura válida, `milliVolts` e `factoryMilliVolts` voltarão a coincidir.
-
-#### Exemplo
-
-```cpp
-sensor.clearCalibration();
-```
-
-### Como validar e reutilizar o ajuste
-
-1. Espere o sinal estabilizar em cada ponto. O código de uma saída DAC, sozinho, não fornece uma referência de tensão conhecida.
-2. Confira a correção com tensões entre os pontos da curva que você não usou para calibrar. Compare `factoryMilliVolts` e `milliVolts` do mesmo lote com a referência.
-3. Guarde os pares no programa e reaplique-os no `setup()`. A classe mantém o ajuste em RAM e não escreve na flash. Reiniciar a placa apaga o ajuste ativo.
-4. Reavalie o ajuste ao trocar de placa, canal, alimentação ou condição de rádio. A curva não recupera um sinal saturado nem elimina o ruído de transmissão.
+A classe mantém o ajuste em RAM. Para reutilizá-lo após uma reinicialização, guarde os pontos na aplicação e reaplique-os no `setup()`. O intervalo numérico aceito por `setCalibration()` não amplia a faixa de medição do ADC.
 
 [Voltar ao índice](#índice)
 
@@ -679,31 +536,30 @@ sensor.clearCalibration();
 
 ## Limites de uso
 
-- A classe usa o ADC1 do ESP32 clássico na atenuação máxima. Mantenha a resolução padrão de **12 bits**. Reserve cada GPIO para uma única fonte e evite o uso simultâneo do ADC contínuo ou DMA. Se houver várias tarefas, inicialize e acesse o ADC uma por vez.
-- A [faixa caracterizada do ADC](https://documentation.espressif.com/esp32_datasheet_en.pdf#page=43) é **150 a 2450 mV** nesta configuração. Os limites numéricos de uma tabela de calibração não ampliam essa faixa. Nunca conecte 5 V ou a alimentação externa de 9 V diretamente ao GPIO.
-- Uma entrada sem sinal pode flutuar. Em sensores com alta impedância, espere o circuito estabilizar antes da leitura. Aumentar o número de amostras também torna a resposta mais lenta.
-- A classe mantém Wi-Fi, Bluetooth e DAC como estão. Se houver transmissão de rádio, compare a estabilidade do mesmo sinal em repouso e durante o tráfego.
-- Para obter temperatura, luminosidade ou outra grandeza, aplique à tensão medida a relação correspondente ao sensor e ao circuito.
+- **Resolução e faixa.** A classe utiliza o ADC1 do ESP32 clássico com resolução de 12 bits e atenuação máxima. A faixa de **150 a 2450 mV** utilizada por `inRange()` corresponde à configuração de atenuação 3 na [tabela 4-4 da Espressif](https://documentation.espressif.com/esp32_datasheet_en.pdf#page=44).
+- **Entrada elétrica.** Reserve cada GPIO para uma única fonte de sinal. Uma entrada desconectada pode apresentar valores flutuantes. Não aplique 5 V ou 9 V diretamente ao GPIO. Respeite os [limites elétricos do ESP32](https://documentation.espressif.com/esp32_datasheet_en.pdf#page=52).
+- **Recursos compartilhados.** Evite o uso simultâneo do ADC1 em modo contínuo ou por DMA. Se houver várias tarefas, coordene a inicialização e as leituras para que apenas uma tarefa acesse o ADC por vez.
+- **Grandeza medida.** A estimativa refere-se à tensão no pino. A conversão para luminosidade, temperatura ou tensão antes de um divisor depende das características do sensor e do circuito.
 
 [Voltar ao índice](#índice)
 
 ---
 
-## Exemplos
+<a id="exemplos"></a>
 
-| Sketch | O que experimentar |
+## Exemplos Oficiais
+
+| Exemplo | Recurso demonstrado |
 |---|---|
-| [`Analog-Basic`](../../examples/Analog/Analog-Basic/Analog-Basic.ino) | Gire POT1 e acompanhe a contagem de `read()` no Monitor Serial. |
-| [`Analog-Filters`](../../examples/Analog/Analog-Filters/Analog-Filters.ino) | Escolha uma das alternativas de `begin()` e compare os três filtros. |
-| [`Analog-MilliVolts`](../../examples/Analog/Analog-MilliVolts/Analog-MilliVolts.ino) | Leia a tensão no pino com `readMilliVolts()`. |
-| [`Analog-Reading`](../../examples/Analog/Analog-Reading/Analog-Reading.ino) | Use `readDetails()` para acompanhar contagem, tensão e avisos do mesmo lote. |
-| [`Analog-DisplayTFT`](../../examples/Analog/Analog-DisplayTFT/Analog-DisplayTFT.ino) | Acompanhe POT1 e POT2 no display TFT e compare os avisos. |
-| [`Analog-SpacedSampling`](../../examples/Analog/Analog-SpacedSampling/Analog-SpacedSampling.ino) | Distribua as amostras no tempo com `poll()`. O exemplo não liga o Wi-Fi e funciona sem conexão de rede. |
-| [`Analog-TwoPointCalibration`](../../examples/Analog/Analog-TwoPointCalibration/Analog-TwoPointCalibration.ino) | Substitua `lowPoint` e `highPoint` pelos pares medidos e defina `applyCalibration` como `true` para ativar a correção. |
-| [`Analog-CalibrationAssistant`](../../examples/Analog/Analog-CalibrationAssistant/Analog-CalibrationAssistant.ino) | Informe duas tensões de referência pelo Monitor Serial e obtenha os pares para o exemplo [`Analog-TwoPointCalibration`](../../examples/Analog/Analog-TwoPointCalibration/Analog-TwoPointCalibration.ino). Nesse exemplo, ative `applyCalibration = true` para usar os pares. No assistente, envie `R` para recomeçar. |
-| [`Analog-MultiPointCalibration`](../../examples/Analog/Analog-MultiPointCalibration/Analog-MultiPointCalibration.ino) | Preencha `points` com referências reais para P35. Depois defina `useCurve` como `true` e verifique os trechos entre os pontos. |
-
-[Voltar ao índice](#índice)
+| [`Analog-Basic`](../../examples/Analog/Analog-Basic/Analog-Basic.ino) | Leitura da contagem de POT1 com `read()` e os parâmetros padrão |
+| [`Analog-Filters`](../../examples/Analog/Analog-Filters/Analog-Filters.ino) | Seleção do algoritmo e da quantidade de amostras em `begin()` |
+| [`Analog-MilliVolts`](../../examples/Analog/Analog-MilliVolts/Analog-MilliVolts.ino) | Estimativa da tensão no pino com `readMilliVolts()` |
+| [`Analog-Reading`](../../examples/Analog/Analog-Reading/Analog-Reading.ino) | Interpretação da contagem, da tensão e dos avisos do mesmo lote |
+| [`Analog-DisplayTFT`](../../examples/Analog/Analog-DisplayTFT/Analog-DisplayTFT.ino) | Monitoramento de duas entradas no display TFT |
+| [`Analog-SpacedSampling`](../../examples/Analog/Analog-SpacedSampling/Analog-SpacedSampling.ino) | Controle do intervalo entre amostras com `poll()` |
+| [`Analog-TwoPointCalibration`](../../examples/Analog/Analog-TwoPointCalibration/Analog-TwoPointCalibration.ino) | Ajuste linear por dois pontos |
+| [`Analog-CalibrationAssistant`](../../examples/Analog/Analog-CalibrationAssistant/Analog-CalibrationAssistant.ino) | Captura de referências pelo Monitor Serial e geração dos pares de calibração |
+| [`Analog-MultiPointCalibration`](../../examples/Analog/Analog-MultiPointCalibration/Analog-MultiPointCalibration.ino) | Correção por interpolação de uma tabela |
 
 ---
 
